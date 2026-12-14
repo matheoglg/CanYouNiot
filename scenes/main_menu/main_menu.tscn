@@ -8,6 +8,12 @@
 [ext_resource type="Script" path="res://scripts/menu/neon_sign.gd" id="neon_sign_gd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/title_can_you.png" id="title_can_you_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/title_question.png" id="title_question_png"]
+[ext_resource type="Script" path="res://scripts/menu/street_lamp.gd" id="street_lamp_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/lamp_light_on.png" id="lamp_light_on_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/lamp_light_dim.png" id="lamp_light_dim_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/lamp_pole.png" id="lamp_pole_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/lamp_bulb.png" id="lamp_bulb_png"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lamp_flicker.wav" id="lamp_flicker_wav"]
 
 [node name="MainMenu" type="Node2D"]
 
@@ -49,3 +55,38 @@ centered = false
 position = Vector2(250, 14)
 texture = ExtResource("title_question_png")
 centered = false
+
+[node name="StreetLamp" type="Node2D" parent="."]
+script = ExtResource("street_lamp_gd")
+
+[node name="LightOn" type="Sprite2D" parent="StreetLamp"]
+texture = ExtResource("lamp_light_on_png")
+centered = false
+
+[node name="LightDim" type="Sprite2D" parent="StreetLamp"]
+visible = false
+texture = ExtResource("lamp_light_dim_png")
+centered = false
+
+[node name="Pole" type="Sprite2D" parent="StreetLamp"]
+texture = ExtResource("lamp_pole_png")
+centered = false
+
+[node name="Bulb" type="Sprite2D" parent="StreetLamp"]
+position = Vector2(467, 42)
+texture = ExtResource("lamp_bulb_png")
+centered = false
+hframes = 2
+
+[node name="SensorLed" type="ColorRect" parent="StreetLamp"]
+offset_left = 574.0
+offset_top = 152.0
+offset_right = 576.0
+offset_bottom = 154.0
+mouse_filter = 2
+color = Color(0.796, 0.914, 0.957, 1)
+
+[node name="FlickerSfx" type="AudioStreamPlayer" parent="StreetLamp"]
+stream = ExtResource("lamp_flicker_wav")
+volume_db = -10.0
+bus = &"SFX"
