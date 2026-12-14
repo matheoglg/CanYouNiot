@@ -1,6 +1,9 @@
 extends Node2D
 ## Lluvia en pixel art. Las gotas dentro del cono de la farola se iluminan.
 
+## Se emite cuando una gota toca el suelo (lo usa WetGround para las marcas).
+signal landed(pos: Vector2)
+
 class Drop:
 	var pos: Vector2
 	var speed: float
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
 	for d in _drops:
 		d.pos += dir * d.speed * delta
 		if d.pos.y >= d.ground:
+			landed.emit(Vector2(roundf(d.pos.x), roundf(d.ground)))
 			if randf() < 0.5:
 				var s := Splash.new()
 				s.pos = Vector2(roundf(d.pos.x), roundf(d.ground))
