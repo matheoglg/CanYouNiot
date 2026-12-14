@@ -19,6 +19,10 @@
 [ext_resource type="Script" path="res://scripts/menu/detective.gd" id="detective_gd"]
 [ext_resource type="Script" path="res://scripts/menu/rain.gd" id="rain_gd"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambient/rain_loop.ogg" id="rain_loop_ogg"]
+[ext_resource type="Script" path="res://scripts/menu/speech_bubble.gd" id="speech_bubble_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/bubble_box.png" id="bubble_box_png"]
+[ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="m5x7_ttf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/bubble_tail.png" id="bubble_tail_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_normal.png" id="btn_play_normal_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_hover.png" id="btn_play_hover_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_disabled.png" id="btn_play_disabled_png"]
@@ -132,6 +136,32 @@ lamp_path = NodePath("../StreetLamp")
 stream = ExtResource("rain_loop_ogg")
 autoplay = true
 bus = &"Ambient"
+
+[node name="SpeechBubble" type="Node2D" parent="."]
+position = Vector2(458, 194)
+script = ExtResource("speech_bubble_gd")
+
+[node name="Box" type="NinePatchRect" parent="SpeechBubble"]
+offset_right = 40.0
+offset_bottom = 20.0
+texture = ExtResource("bubble_box_png")
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 2
+
+[node name="Text" type="Label" parent="SpeechBubble/Box"]
+offset_right = 150.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(0.039, 0.031, 0.082, 1)
+theme_override_fonts/font = ExtResource("m5x7_ttf")
+theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = 1
+autowrap_mode = 3
+
+[node name="Tail" type="Sprite2D" parent="SpeechBubble"]
+texture = ExtResource("bubble_tail_png")
+centered = false
 
 [node name="Options" type="VBoxContainer" parent="."]
 offset_left = 88.0
