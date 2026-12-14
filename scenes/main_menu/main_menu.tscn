@@ -1,4 +1,30 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_sky.png" id="bg_sky_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_buildings_back.png" id="bg_buildings_back_png"]
+[ext_resource type="Script" path="res://scripts/menu/window_lights.gd" id="window_lights_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_buildings_front.png" id="bg_buildings_front_png"]
 
 [node name="MainMenu" type="Node2D"]
+
+[node name="BgSky" type="Sprite2D" parent="."]
+texture = ExtResource("bg_sky_png")
+centered = false
+
+[node name="BuildingsBack" type="Sprite2D" parent="."]
+texture = ExtResource("bg_buildings_back_png")
+centered = false
+
+[node name="WindowsBack" type="Node2D" parent="."]
+script = ExtResource("window_lights_gd")
+layer = "back"
+lit_color = Color(0.843, 0.596, 0.322, 1)
+off_color = Color(0.129, 0.114, 0.282, 1)
+
+[node name="BuildingsFront" type="Sprite2D" parent="."]
+texture = ExtResource("bg_buildings_front_png")
+centered = false
+
+[node name="WindowsFront" type="Node2D" parent="."]
+script = ExtResource("window_lights_gd")
+layer = "front"
