@@ -14,6 +14,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/lamp_pole.png" id="lamp_pole_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/lamp_bulb.png" id="lamp_bulb_png"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/lamp_flicker.wav" id="lamp_flicker_wav"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/detective_idle.png" id="detective_idle_png"]
+[ext_resource type="Script" path="res://scripts/menu/detective.gd" id="detective_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/detective_tablet_glow.png" id="detective_tablet_glow_png"]
 
 [node name="MainMenu" type="Node2D"]
 
@@ -90,3 +93,15 @@ color = Color(0.796, 0.914, 0.957, 1)
 stream = ExtResource("lamp_flicker_wav")
 volume_db = -10.0
 bus = &"SFX"
+
+[node name="Detective" type="Sprite2D" parent="."]
+position = Vector2(443, 182)
+texture = ExtResource("detective_idle_png")
+centered = false
+hframes = 2
+script = ExtResource("detective_gd")
+
+[node name="TabletGlow" type="Sprite2D" parent="Detective"]
+texture = ExtResource("detective_tablet_glow_png")
+centered = false
+hframes = 2
