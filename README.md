@@ -78,4 +78,6 @@ inspector). Se pueden agregar o quitar sin tocar código.
 ## Créditos
 
 - Fuente **m5x7** por Daniel Linssen.
-- Música del menú: *As I Figure*.
+- Música del menú: *As I Figure*, Kevin MacLeod ([incompetech.com](https://incompetech.com)).
+  Licencia Creative Commons: By Attribution 4.0
+  ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
