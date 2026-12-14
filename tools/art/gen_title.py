@@ -128,11 +128,11 @@ def neon_sign(mask):
 def main():
     ref_path = sys.argv[1] if len(sys.argv) > 1 else REF
     ref = Image.open(ref_path).convert("L")
-    save(shadowed(mask_from_ref(ref, SPANS["CAN YOU"], 28),
+    save(shadowed(mask_from_ref(ref, SPANS["CAN YOU"], 44),
                   C["title"], C["niot"], C["black"]), "title_can_you.png")
-    save(shadowed(mask_from_ref(ref, SPANS["?"], 74),
+    save(shadowed(mask_from_ref(ref, SPANS["?"], 112),
                   C["title"], C["niot"], C["black"]), "title_question.png")
-    save(neon_sign(mask_from_ref(ref, SPANS["NIOT"], 30)), "title_neon_sign.png")
+    save(neon_sign(mask_from_ref(ref, SPANS["NIOT"], 40)), "title_neon_sign.png")
 
 
 if __name__ == "__main__":
