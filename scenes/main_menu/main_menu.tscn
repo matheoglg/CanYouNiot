@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="main_menu_gd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_sky.png" id="bg_sky_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_buildings_back.png" id="bg_buildings_back_png"]
 [ext_resource type="Script" path="res://scripts/menu/window_lights.gd" id="window_lights_gd"]
@@ -19,8 +20,26 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/detective_tablet_glow.png" id="detective_tablet_glow_png"]
 [ext_resource type="Script" path="res://scripts/menu/rain.gd" id="rain_gd"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambient/rain_loop.ogg" id="rain_loop_ogg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_normal.png" id="btn_play_normal_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_hover.png" id="btn_play_hover_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_disabled.png" id="btn_play_disabled_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_continue_normal.png" id="btn_continue_normal_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_continue_hover.png" id="btn_continue_hover_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_continue_disabled.png" id="btn_continue_disabled_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_options_normal.png" id="btn_options_normal_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_options_hover.png" id="btn_options_hover_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_options_disabled.png" id="btn_options_disabled_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_credits_normal.png" id="btn_credits_normal_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_credits_hover.png" id="btn_credits_hover_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_credits_disabled.png" id="btn_credits_disabled_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_quit_normal.png" id="btn_quit_normal_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_quit_hover.png" id="btn_quit_hover_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_quit_disabled.png" id="btn_quit_disabled_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/toast_coming_soon.png" id="toast_coming_soon_png"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_hover.wav" id="ui_hover_wav"]
 
 [node name="MainMenu" type="Node2D"]
+script = ExtResource("main_menu_gd")
 
 [node name="BgSky" type="Sprite2D" parent="."]
 texture = ExtResource("bg_sky_png")
@@ -116,3 +135,68 @@ lamp_path = NodePath("../StreetLamp")
 stream = ExtResource("rain_loop_ogg")
 autoplay = true
 bus = &"Ambient"
+
+[node name="Options" type="VBoxContainer" parent="."]
+offset_left = 88.0
+offset_top = 192.0
+offset_right = 300.0
+offset_bottom = 340.0
+theme_override_constants/separation = 8
+
+[node name="Play" type="TextureButton" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+texture_normal = ExtResource("btn_play_normal_png")
+texture_pressed = ExtResource("btn_play_hover_png")
+texture_hover = ExtResource("btn_play_hover_png")
+texture_disabled = ExtResource("btn_play_disabled_png")
+texture_focused = ExtResource("btn_play_hover_png")
+
+[node name="Continue" type="TextureButton" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+texture_normal = ExtResource("btn_continue_normal_png")
+texture_pressed = ExtResource("btn_continue_hover_png")
+texture_hover = ExtResource("btn_continue_hover_png")
+texture_disabled = ExtResource("btn_continue_disabled_png")
+texture_focused = ExtResource("btn_continue_hover_png")
+
+[node name="Settings" type="TextureButton" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+texture_normal = ExtResource("btn_options_normal_png")
+texture_pressed = ExtResource("btn_options_hover_png")
+texture_hover = ExtResource("btn_options_hover_png")
+texture_disabled = ExtResource("btn_options_disabled_png")
+texture_focused = ExtResource("btn_options_hover_png")
+
+[node name="Credits" type="TextureButton" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+texture_normal = ExtResource("btn_credits_normal_png")
+texture_pressed = ExtResource("btn_credits_hover_png")
+texture_hover = ExtResource("btn_credits_hover_png")
+texture_disabled = ExtResource("btn_credits_disabled_png")
+texture_focused = ExtResource("btn_credits_hover_png")
+
+[node name="Quit" type="TextureButton" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+texture_normal = ExtResource("btn_quit_normal_png")
+texture_pressed = ExtResource("btn_quit_hover_png")
+texture_hover = ExtResource("btn_quit_hover_png")
+texture_disabled = ExtResource("btn_quit_disabled_png")
+texture_focused = ExtResource("btn_quit_hover_png")
+
+[node name="Toast" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("toast_coming_soon_png")
+centered = false
+
+[node name="HoverSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("ui_hover_wav")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+bus = &"Music"

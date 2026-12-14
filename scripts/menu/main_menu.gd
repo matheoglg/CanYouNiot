@@ -1,0 +1,84 @@
+extends Node2D
+## Menú principal: opciones, estado de "Continuar", aviso de "Próximamente"
+## y música (si existe). Las pantallas siguientes aún no existen.
+
+const MUSIC_PATH := "res://assets/audio/music/menu_theme.ogg"
+
+@onready var _buttons: VBoxContainer = $Options
+@onready var _play: TextureButton = $Options/Play
+@onready var _continue: TextureButton = $Options/Continue
+@onready var _options: TextureButton = $Options/Settings
+@onready var _credits: TextureButton = $Options/Credits
+@onready var _quit: TextureButton = $Options/Quit
+@onready var _toast: Sprite2D = $Toast
+@onready var _hat: Node = get_node_or_null("HatCursor")
+@onready var _hover_sfx: AudioStreamPlayer = $HoverSfx
+@onready var _music: AudioStreamPlayer = $Music
+
+var _focus_from_mouse := false
+var _toast_tween: Tween
+
+
+func _ready() -> void:
+	_continue.disabled = not SaveSystem.has_save()
+	if _continue.disabled:
+		_continue.focus_mode = Control.FOCUS_NONE  # que el teclado la salte
+	_quit.visible = not OS.has_feature("web")  # en web no se puede cerrar
+
+	for b: TextureButton in _buttons.get_children():
+		b.mouse_entered.connect(_on_mouse_entered.bind(b))
+		b.focus_entered.connect(_on_focus_entered.bind(b))
+	_play.pressed.connect(_coming_soon.bind(_play))
+	_continue.pressed.connect(_coming_soon.bind(_continue))
+	_options.pressed.connect(_coming_soon.bind(_options))
+	_credits.pressed.connect(_coming_soon.bind(_credits))
+	_quit.pressed.connect(_on_quit)
+
+	_toast.visible = false
+	_start_music()
+	_play.grab_focus()
+
+
+func _start_music() -> void:
+	# La música es opcional: basta con dejar el archivo en MUSIC_PATH
+	if ResourceLoader.exists(MUSIC_PATH):
+		var music := load(MUSIC_PATH) as AudioStreamOggVorbis
+		music.loop = true
+		_music.stream = music
+		_music.play()
+
+
+func _on_mouse_entered(b: TextureButton) -> void:
+	if b.disabled or b.has_focus():
+		return
+	_focus_from_mouse = true
+	b.grab_focus()
+
+
+func _on_focus_entered(b: TextureButton) -> void:
+	if _hat and not _focus_from_mouse:
+		_hat.point_at(b)
+	_focus_from_mouse = false
+	if is_node_ready() and _hover_sfx.stream:
+		_hover_sfx.play()
+
+
+func _coming_soon(b: TextureButton) -> void:
+	if _hat:
+		_hat.tap()
+	_toast.global_position = b.global_position + Vector2(b.size.x + 14, 0)
+	_toast.visible = true
+	_toast.modulate.a = 1.0
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(0.9)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+	_toast_tween.tween_callback(_toast.hide)
+
+
+func _on_quit() -> void:
+	if _hat:
+		_hat.tap()
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit()
