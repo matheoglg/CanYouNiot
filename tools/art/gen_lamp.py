@@ -11,6 +11,7 @@ CONE_HALF_BOTTOM = 94
 POLE_X = 578              # borde izquierdo del poste
 POLE_TOP = 34
 SENSOR_Y = 150            # caja del sensor IoT en el poste
+SHADOW = (479, 339, 34, 4)  # sombra de la detective: centro x, y, radio x, radio y
 
 
 def cone_half(y):
@@ -58,6 +59,19 @@ def light(state):
                     px[x, y] = C["ground_lit"]
             elif inner and (x + y) % 2 == 0:
                 px[x, y] = C["ground_lit"]
+    # sombra de la detective bajo sus pies (la luz cae desde arriba)
+    sx, sy, srx, sry = SHADOW
+    for y in range(sy - sry, sy + sry + 1):
+        for x in range(sx - srx, sx + srx + 1):
+            core = in_ellipse(x, y, sx, sy, srx - 5, sry - 1)
+            edge = in_ellipse(x, y, sx, sy, srx, sry)
+            if state == "on":
+                if core:
+                    px[x, y] = C["noir"]
+                elif edge and (x + y) % 2 == 0:
+                    px[x, y] = C["noir"]
+            elif core and (x + y) % 2 == 0:
+                px[x, y] = C["noir"]
     return img
 
 
