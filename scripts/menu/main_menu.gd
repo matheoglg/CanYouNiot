@@ -56,14 +56,22 @@ func _on_mouse_entered(b: TextureButton) -> void:
 
 
 func _on_focus_entered(b: TextureButton) -> void:
-	if _hat and not _focus_from_mouse:
-		_hat.point_at(b)
+	# el blip suena al navegar con teclado; con el mouse solo al hacer clic
+	if not _focus_from_mouse:
+		if _hat:
+			_hat.point_at(b)
+		if is_node_ready():
+			_blip()
 	_focus_from_mouse = false
-	if is_node_ready() and _hover_sfx.stream:
+
+
+func _blip() -> void:
+	if _hover_sfx.stream:
 		_hover_sfx.play()
 
 
 func _coming_soon(b: TextureButton) -> void:
+	_blip()
 	if _hat:
 		_hat.tap()
 	_toast.global_position = b.global_position + Vector2(b.size.x + 14, 0)
@@ -78,6 +86,7 @@ func _coming_soon(b: TextureButton) -> void:
 
 
 func _on_quit() -> void:
+	_blip()
 	if _hat:
 		_hat.tap()
 	await get_tree().create_timer(0.15).timeout
