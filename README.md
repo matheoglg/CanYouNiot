@@ -8,8 +8,7 @@ Estado actual: **menú principal funcional** (las demás pantallas aún no exist
 ## Requisitos
 
 - [Godot 4.8](https://godotengine.org/download) (versión estándar, no .NET)
-- Python 3 con `pillow` y `numpy` (solo para regenerar arte y sonidos)
-- `ffmpeg` (solo para regenerar la lluvia en `.ogg`)
+- Python 3 con `pillow`, `numpy` y `scipy` (solo para regenerar arte y sonidos)
 
 ## Cómo correrlo
 
@@ -46,15 +45,16 @@ Todo el arte del menú se genera desde la paleta en
 `assets/palettes/canyouniot_noir_menu.gpl`. Si cambias un color, corre:
 
 ```bash
-pip install pillow numpy
+pip install pillow numpy scipy
 cd tools/art
 python gen_background.py   # cielo, edificios y ventanas
 python gen_title.py        # título y letrero neón (desde ref/title_font_ref.png)
 python gen_lamp.py         # farola y cono de luz
-python gen_detective.py    # detective (placeholder)
-python gen_ui.py           # textos de las opciones
+python import_detective.py # detective desde ref/detective_idle_suspiro.gif
+python gen_ui.py           # textos de las opciones (fuente m5x7)
 python gen_hat.py          # sombrero cursor
-python ../audio/gen_sfx.py # efectos y lluvia
+python gen_bubble.py       # globo de diálogo
+python ../audio/gen_sfx.py # chispazo de la farola
 ```
 
 Si un sprite se redibuja a mano, exporta el PNG con el **mismo nombre y tamaño**
@@ -62,9 +62,20 @@ y ya no corras su generador (si no, se sobrescribe).
 
 ## Agregar assets
 
-- **Música del menú:** deja `assets/audio/music/menu_theme.ogg` y suena sola en loop.
+- **Música del menú:** `assets/audio/music/menu_theme.ogg` (suena sola en loop; para cambiarla, reemplaza el archivo).
 - **Música en general:** `.ogg` (Vorbis), 44.1 kHz, estéreo.
-- **Efectos:** `.wav` de 16 bits, mono, cortos.
+- **Efectos:** `.wav` PCM de 16 bits, cortos. Godot no abre WAV de 24 bits "extensible"; conviértelos con
+  `ffmpeg -i entrada.wav -c:a pcm_s16le salida.wav`.
 - **Ambiente en loop:** `.ogg`; en Godot, pestaña Import → activar *Loop*.
 - **Fuente:** `.ttf` u `.otf` en `assets/fonts/`.
 - **Sprites animados:** sprite sheet horizontal (cuadros del mismo tamaño, uno al lado del otro).
+
+## Frases de la detective
+
+Están en el nodo `SpeechBubble` de `main_menu.tscn` (propiedad *Phrases* en el
+inspector). Se pueden agregar o quitar sin tocar código.
+
+## Créditos
+
+- Fuente **m5x7** por Daniel Linssen.
+- Música del menú: *As I Figure*.
