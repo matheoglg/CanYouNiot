@@ -37,6 +37,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_quit_disabled.png" id="btn_quit_disabled_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/toast_coming_soon.png" id="toast_coming_soon_png"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_hover.wav" id="ui_hover_wav"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/hat_cursor.png" id="hat_cursor_png"]
+[ext_resource type="Script" path="res://scripts/menu/hat_cursor.gd" id="hat_cursor_gd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hat_tap.wav" id="hat_tap_wav"]
 
 [node name="MainMenu" type="Node2D"]
 script = ExtResource("main_menu_gd")
@@ -200,3 +203,14 @@ bus = &"SFX"
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
+
+[node name="HatCursor" type="Sprite2D" parent="."]
+position = Vector2(60, 202)
+texture = ExtResource("hat_cursor_png")
+hframes = 2
+script = ExtResource("hat_cursor_gd")
+
+[node name="TapSfx" type="AudioStreamPlayer" parent="HatCursor"]
+stream = ExtResource("hat_tap_wav")
+volume_db = -4.0
+bus = &"SFX"
