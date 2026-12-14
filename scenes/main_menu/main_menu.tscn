@@ -4,6 +4,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_buildings_back.png" id="bg_buildings_back_png"]
 [ext_resource type="Script" path="res://scripts/menu/window_lights.gd" id="window_lights_gd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/bg_buildings_front.png" id="bg_buildings_front_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/title_neon_sign.png" id="title_neon_sign_png"]
+[ext_resource type="Script" path="res://scripts/menu/neon_sign.gd" id="neon_sign_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/title_can_you.png" id="title_can_you_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/menu/title_question.png" id="title_question_png"]
 
 [node name="MainMenu" type="Node2D"]
 
@@ -28,3 +32,20 @@ centered = false
 [node name="WindowsFront" type="Node2D" parent="."]
 script = ExtResource("window_lights_gd")
 layer = "front"
+
+[node name="NeonSign" type="Sprite2D" parent="."]
+position = Vector2(94, 40)
+texture = ExtResource("title_neon_sign_png")
+centered = false
+hframes = 3
+script = ExtResource("neon_sign_gd")
+
+[node name="TitleCanYou" type="Sprite2D" parent="."]
+position = Vector2(52, 16)
+texture = ExtResource("title_can_you_png")
+centered = false
+
+[node name="TitleQuestion" type="Sprite2D" parent="."]
+position = Vector2(250, 14)
+texture = ExtResource("title_question_png")
+centered = false
