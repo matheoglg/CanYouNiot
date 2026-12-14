@@ -1,10 +1,11 @@
 extends Sprite2D
 ## Sombrero que reemplaza al cursor del mouse (solo en el menú).
-## Al hacer clic se inclina hacia abajo un instante, como un golpecito.
+## Al hacer clic se inclina hacia abajo un instante, como un golpecito,
+## y suena el clic (TapSfx).
 ## Si se navega con teclado/control, se coloca a la izquierda de la opción.
 
 ## Separación desde el borde izquierdo de la opción cuando se usa teclado.
-@export var keyboard_offset := Vector2(-32, 0)
+@export var keyboard_offset := Vector2(-24, 1)
 
 var _target: Control
 var _keyboard := false
