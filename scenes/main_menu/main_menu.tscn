@@ -36,10 +36,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_quit_hover.png" id="btn_quit_hover_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_quit_disabled.png" id="btn_quit_disabled_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/toast_coming_soon.png" id="toast_coming_soon_png"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_hover.wav" id="ui_hover_wav"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hover_blip.wav" id="hover_blip_wav"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/hat_cursor.png" id="hat_cursor_png"]
 [ext_resource type="Script" path="res://scripts/menu/hat_cursor.gd" id="hat_cursor_gd"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/hat_tap.wav" id="hat_tap_wav"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hat_click.wav" id="hat_click_wav"]
 
 [node name="MainMenu" type="Node2D"]
 script = ExtResource("main_menu_gd")
@@ -197,8 +197,8 @@ texture = ExtResource("toast_coming_soon_png")
 centered = false
 
 [node name="HoverSfx" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("ui_hover_wav")
-volume_db = -8.0
+stream = ExtResource("hover_blip_wav")
+volume_db = -6.0
 bus = &"SFX"
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
@@ -211,6 +211,6 @@ hframes = 2
 script = ExtResource("hat_cursor_gd")
 
 [node name="TapSfx" type="AudioStreamPlayer" parent="HatCursor"]
-stream = ExtResource("hat_tap_wav")
+stream = ExtResource("hat_click_wav")
 volume_db = -4.0
 bus = &"SFX"
