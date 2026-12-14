@@ -24,6 +24,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/bubble_box.png" id="bubble_box_png"]
 [ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="m5x7_ttf"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/bubble_tail.png" id="bubble_tail_png"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambient/police_siren.ogg" id="police_siren_ogg"]
+[ext_resource type="Script" path="res://scripts/menu/distant_siren.gd" id="distant_siren_gd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_normal.png" id="btn_play_normal_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_hover.png" id="btn_play_hover_png"]
 [ext_resource type="Texture2D" path="res://assets/sprites/menu/btn_play_disabled.png" id="btn_play_disabled_png"]
@@ -168,6 +170,11 @@ autowrap_mode = 3
 [node name="Tail" type="Sprite2D" parent="SpeechBubble"]
 texture = ExtResource("bubble_tail_png")
 centered = false
+
+[node name="DistantSiren" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("police_siren_ogg")
+bus = &"Ambient"
+script = ExtResource("distant_siren_gd")
 
 [node name="Options" type="VBoxContainer" parent="."]
 offset_left = 88.0
