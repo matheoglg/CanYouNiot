@@ -249,5 +249,5 @@ script = ExtResource("hat_cursor_gd")
 
 [node name="TapSfx" type="AudioStreamPlayer" parent="HatCursor"]
 stream = ExtResource("hat_click_wav")
-volume_db = -4.0
+volume_db = 2.0
 bus = &"SFX"
