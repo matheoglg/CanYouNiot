@@ -45,6 +45,63 @@ def foreground(a):
     return ~np.isin(lab, list(border))
 
 
+def _is_glow(p):
+    r, g, b, a = (int(v) for v in p)
+    return a > 0 and r + g + b >= 120 and b > r + 25 and g > r + 5
+
+
+def _dark(p):
+    return p[3] > 0 and int(p[0]) + int(p[1]) + int(p[2]) < 120
+
+
+def _most_common(pixels):
+    vals, counts = np.unique(np.array(pixels).reshape(-1, 4), axis=0, return_counts=True)
+    return vals[counts.argmax()]
+
+
+# Borde izquierdo del hombro/brazo (x) por fila, relativo al borde de la tablet
+SHOULDER_EDGE = {-12: 26, -11: 23, -10: 21, -9: 19, -8: 18,
+                 -7: 17, -6: 17, -5: 17, -4: 17, -3: 17, -2: 17, -1: 17}
+
+
+def fix_tablet(fr):
+    """Corrige la tablet del arte original en un cuadro (82 px de ancho).
+
+    El resplandor de la pantalla se veía como la cara de arriba de un cubo
+    y tapaba el hombro izquierdo. Se borra ese resplandor, se dibuja el
+    hombro y el brazo con el saco, y la tablet queda como un panel plano.
+    """
+    top = next(y for y in range(40, 64)
+               if sum(_dark(fr[y, x]) for x in range(9, 22)) >= 9)  # borde superior
+    outline = np.array([10, 8, 21, 255])
+    suit = _most_common([fr[y, x] for y in range(top - 6, top + 8) for x in range(48, 60)
+                         if _dark(fr[y, x])])
+    lit = _most_common([fr[y, x] for y in range(top - 6, top + 8) for x in range(48, 60)
+                        if fr[y, x][3] > 0 and not _dark(fr[y, x]) and not _is_glow(fr[y, x])])
+    back = _most_common([fr[y, x] for y in range(top + 4, top + 16) for x in range(10, 22)
+                         if _is_glow(fr[y, x])])
+    # 1) resplandor sobre el hombro -> hombro y brazo con el saco
+    for y in range(top - 16, top):
+        edge = SHOULDER_EDGE.get(y - top)
+        for x in range(0, 36):
+            if not _is_glow(fr[y, x]):
+                continue
+            if edge is None or x < edge:
+                fr[y, x] = (0, 0, 0, 0)
+            elif x == edge:
+                fr[y, x] = outline
+            else:
+                prev = y - 1 - top
+                first_row = SHOULDER_EDGE.get(prev) is None or x < SHOULDER_EDGE[prev] + 1
+                fr[y, x] = lit if first_row else suit
+    # 2) dorso de la tablet de un solo tono (sin cara lateral clara)
+    for y in range(top + 3, top + 20):
+        for x in range(8, 32):
+            if _is_glow(fr[y, x]):
+                fr[y, x] = back
+    return fr
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else SRC
     height = int(sys.argv[2]) if len(sys.argv) > 2 else 176
@@ -71,7 +128,7 @@ def main():
     sheet = Image.new("RGBA", (width * len(small), height), (0, 0, 0, 0))
     for i, (col, al) in enumerate(small):
         q = np.array(Image.fromarray(col).quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB"))
-        frame = np.dstack([q, al]).astype(np.uint8)
+        frame = fix_tablet(np.dstack([q, al]).astype(np.uint8))
         sheet.alpha_composite(Image.fromarray(frame, "RGBA"), (i * width, 0))
     save(sheet, "detective_idle.png")
     print(f"{len(small)} cuadros de {width}x{height}")
