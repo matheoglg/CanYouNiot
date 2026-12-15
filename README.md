@@ -3,7 +3,20 @@
 Juego point and click de detective: analizas logs, cámaras y sensores de casas
 IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 
-Estado actual: **menú principal funcional** (las demás pantallas aún no existen).
+Estado actual: **intro con el logo de NIoT + menú principal funcional** (las demás
+pantallas aún no existen).
+
+## Flujo al iniciar
+
+| Segundo | Qué pasa |
+|---|---|
+| 0.4 | El logo de NIoT aparece con un pop (sonido `ui_pop.wav`) |
+| 3.0 | Empieza la música |
+| 4.6 | El logo se desvanece |
+| 5.0 | Aparece el menú aclarándose desde negro |
+
+Cualquier tecla o clic se salta la intro. Los tiempos se cambian en el nodo
+`Intro` (`scenes/intro/intro.tscn`).
 
 ## Requisitos
 
@@ -35,7 +48,7 @@ assets/
   fonts/      fuente para los menús del juego y los diálogos
 data/         datos en JSON (ventanas del menú, más adelante casos y logs)
 scenes/       escenas .tscn por pantalla
-scripts/      autoload/ (globales) y un script por componente
+scripts/      autoload/ (guardado y música) y un script por componente
 tools/        generadores de arte y sonido (Godot ignora esta carpeta)
 ```
 
@@ -50,6 +63,7 @@ cd tools/art
 python gen_background.py   # cielo, edificios y ventanas
 python gen_title.py        # título y letrero neón (desde ref/title_font_ref.png)
 python gen_lamp.py         # farola y cono de luz
+python import_logo.py      # logo de la intro desde ref/niot_logo_x12.png
 python import_detective.py # detective desde ref/detective_idle_suspiro.gif
 python gen_ui.py           # textos de las opciones (fuente m5x7)
 python gen_hat.py          # sombrero cursor
