@@ -3,6 +3,8 @@
 Juego point and click de detective: analizas logs, cámaras y sensores de casas
 IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 
+El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
+
 Estado actual: **intro con el logo de NIoT + menú principal funcional** (las demás
 pantallas aún no existen).
 
