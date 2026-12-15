@@ -238,6 +238,15 @@ stream = ExtResource("hover_blip_wav")
 volume_db = -6.0
 bus = &"SFX"
 
+[node name="FadeLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Fade" type="ColorRect" parent="FadeLayer"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
 [node name="HatCursor" type="Sprite2D" parent="."]
 position = Vector2(60, 202)
 texture = ExtResource("hat_cursor_png")

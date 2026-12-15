@@ -11,6 +11,7 @@ extends Node2D
 @onready var _toast: Sprite2D = $Toast
 @onready var _hat: Node = get_node_or_null("HatCursor")
 @onready var _hover_sfx: AudioStreamPlayer = $HoverSfx
+@onready var _fade: ColorRect = get_node_or_null("FadeLayer/Fade")
 
 var _focus_from_mouse := false
 var _toast_tween: Tween
@@ -34,6 +35,17 @@ func _ready() -> void:
 	_toast.visible = false
 	Music.play_menu()
 	_play.grab_focus()
+	_fade_in()
+
+
+## El menú aparece aclarándose desde negro.
+func _fade_in() -> void:
+	if _fade == null:
+		return
+	_fade.visible = true
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 0.0, 1.2).from(1.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(_fade.hide)
 
 
 func _on_mouse_entered(b: TextureButton) -> void:
