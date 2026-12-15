@@ -24,8 +24,8 @@ COLORS = 40
 # Opacidad de la luz según su intensidad (tenue, media, fuerte)
 LIGHT_ALPHA = {"t": 90, "c": 125, "C": 155}
 # Borde exterior del brazo izquierdo (x) por fila, relativo al borde de la tablet
-ARM_EDGE = {-14: 22, -13: 20, -12: 18, -11: 17, -10: 15, -9: 14, -8: 13,
-            -7: 12, -6: 11, -5: 10, -4: 9, -3: 8, -2: 8, -1: 7}
+ARM_EDGE = {-14: 23, -13: 22, -12: 21, -11: 20, -10: 19, -9: 18, -8: 18,
+            -7: 17, -6: 17, -5: 16, -4: 16, -3: 15, -2: 15, -1: 14}
 SHIRT_X = (27, 44)  # columnas de la camisa (para quitarle el tinte azul)
 
 
