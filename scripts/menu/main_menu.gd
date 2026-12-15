@@ -1,8 +1,6 @@
 extends Node2D
 ## Menú principal: opciones, estado de "Continuar", aviso de "Próximamente"
-## y música (si existe). Las pantallas siguientes aún no existen.
-
-const MUSIC_PATH := "res://assets/audio/music/menu_theme.ogg"
+## y música (autoload Music). Las pantallas siguientes aún no existen.
 
 @onready var _buttons: VBoxContainer = $Options
 @onready var _play: TextureButton = $Options/Play
@@ -13,7 +11,6 @@ const MUSIC_PATH := "res://assets/audio/music/menu_theme.ogg"
 @onready var _toast: Sprite2D = $Toast
 @onready var _hat: Node = get_node_or_null("HatCursor")
 @onready var _hover_sfx: AudioStreamPlayer = $HoverSfx
-@onready var _music: AudioStreamPlayer = $Music
 
 var _focus_from_mouse := false
 var _toast_tween: Tween
@@ -35,17 +32,8 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit)
 
 	_toast.visible = false
-	_start_music()
+	Music.play_menu()
 	_play.grab_focus()
-
-
-func _start_music() -> void:
-	# La música es opcional: basta con dejar el archivo en MUSIC_PATH
-	if ResourceLoader.exists(MUSIC_PATH):
-		var music := load(MUSIC_PATH) as AudioStreamOggVorbis
-		music.loop = true
-		_music.stream = music
-		_music.play()
 
 
 func _on_mouse_entered(b: TextureButton) -> void:

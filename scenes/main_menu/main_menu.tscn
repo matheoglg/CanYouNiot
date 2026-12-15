@@ -238,9 +238,6 @@ stream = ExtResource("hover_blip_wav")
 volume_db = -6.0
 bus = &"SFX"
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
-bus = &"Music"
-
 [node name="HatCursor" type="Sprite2D" parent="."]
 position = Vector2(60, 202)
 texture = ExtResource("hat_cursor_png")

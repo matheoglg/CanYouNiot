@@ -14,6 +14,7 @@ config/icon="res://icon.png"
 [autoload]
 
 SaveSystem="*res://scripts/autoload/save_system.gd"
+Music="*res://scripts/autoload/music.gd"
 
 [display]
 
