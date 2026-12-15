@@ -64,7 +64,7 @@ python gen_background.py   # cielo, edificios y ventanas
 python gen_title.py        # título y letrero neón (desde ref/title_font_ref.png)
 python gen_lamp.py         # farola y cono de luz
 python import_logo.py      # logo de la intro desde ref/niot_logo_x12.png
-python import_detective.py # detective desde ref/detective_idle_suspiro.gif
+python import_detective.py # detective y luz de la tablet desde ref/detective_sheet.png
 python gen_ui.py           # textos de las opciones (fuente m5x7)
 python gen_hat.py          # sombrero cursor
 python gen_bubble.py       # globo de diálogo
