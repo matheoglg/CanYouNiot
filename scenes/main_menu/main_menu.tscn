@@ -73,7 +73,7 @@ script = ExtResource("window_lights_gd")
 layer = "front"
 
 [node name="NeonSign" type="Sprite2D" parent="."]
-position = Vector2(106, 50)
+position = Vector2(79, 50)
 texture = ExtResource("title_neon_sign_png")
 centered = false
 hframes = 3

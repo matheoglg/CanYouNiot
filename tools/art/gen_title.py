@@ -9,14 +9,17 @@ Uso: python gen_title.py [ruta_referencia.png]
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from common import C, CLEAR, ROOT, outline, save
 
 REF = ROOT / "tools/art/ref/title_font_ref.png"
 
 # Recortes en la imagen de referencia (x0, x1), letras entre y=21..93
-SPANS = {"CAN YOU": (15, 514), "NIOT": (575, 792), "?": (798, 845)}
+SPANS = {"CAN YOU": (15, 514), "NIOT": (575, 792), "?": (798, 845),
+         "N": (575, 638), "I": (646, 662), "O": (670, 745), "T": (747, 792)}
+STROKE = 15 / 73   # grosor del trazo respecto al alto de la letra en la fuente
+GAP = 9 / 73       # separación entre letras
 Y0, Y1 = 21, 94
 
 
@@ -62,31 +65,64 @@ def erode(mask, r):
     return ~dilate(~mask, r)
 
 
-def neon_sign(mask):
-    """Letrero NIoT en 3 cuadros: encendido, apagado, con la O fallando."""
-    pad_x, pad_y = 12, 7
+def lowercase_o(height):
+    """'o' minúscula: anillo con el mismo grosor de trazo que las mayúsculas."""
+    d = round(height * 0.66)
+    t = round(height * STROKE)
+    ss = 8  # se dibuja grande y se reduce para que el círculo quede parejo
+    img = Image.new("L", (d * ss, d * ss), 0)
+    dr = ImageDraw.Draw(img)
+    dr.ellipse([0, 0, d * ss - 1, d * ss - 1], fill=255)
+    dr.ellipse([t * ss, t * ss, (d - t) * ss - 1, (d - t) * ss - 1], fill=0)
+    ring = np.array(img.resize((d, d), Image.BOX)) >= 128
+    out = np.zeros((height, d), bool)
+    out[height - d:, :] = ring  # apoyada en la línea base
+    return out
+
+
+def t_with_right_arm(mask):
+    """La T de la fuente solo tiene brazo izquierdo: se le agrega uno derecho
+    de la mitad de largo, a la misma altura."""
+    h, w = mask.shape
+    bar_rows = [y for y in range(h) if mask[y].sum() > w * 0.6]
+    stem_cols = [x for x in range(w) if mask[:, x].sum() > h * 0.8]
+    left_arm = min(stem_cols)
+    extra = max(1, round(left_arm / 2))
+    out = np.zeros((h, w + extra), bool)
+    out[:, :w] = mask
+    for y in bar_rows:
+        out[y, w:] = True
+    return out
+
+
+def niot_mask(ref, height):
+    """Arma "NIoT" letra por letra. Devuelve la máscara y el rango x de la o."""
+    gap = round(height * GAP)
+    parts = [mask_from_ref(ref, SPANS["N"], height), mask_from_ref(ref, SPANS["I"], height),
+             lowercase_o(height), t_with_right_arm(mask_from_ref(ref, SPANS["T"], height))]
+    width = sum(p.shape[1] for p in parts) + gap * (len(parts) - 1)
+    mask = np.zeros((height, width), bool)
+    x = 0
+    for i, part in enumerate(parts):
+        mask[:, x:x + part.shape[1]] = part
+        if i == 2:
+            o_span = (x, x + part.shape[1])
+        x += part.shape[1] + gap
+    return mask, o_span
+
+
+def neon_sign(mask, o_span):
+    """Letrero NIoT en 3 cuadros: encendido, apagado, con la o fallando."""
+    pad_x, pad_y = 16, 9
     h, w = mask.shape
     pw, ph = w + pad_x * 2, h + pad_y * 2
     cable = 18  # cables que cuelgan desde arriba
     fw, fh = pw, ph + cable
 
-    # columnas de la O (tercera letra con tinta) para el cuadro que falla
-    cols = mask.any(0)
-    letters, inside = [], False
-    for x, v in enumerate(cols):
-        if v and not inside:
-            start, inside = x, True
-        elif not v and inside:
-            letters.append((start, x))
-            inside = False
-    if inside:
-        letters.append((start, len(cols)))
-    o_span = letters[3] if len(letters) >= 5 else letters[-2]  # N = 2 trazos
-
     big = np.zeros((ph, pw), bool)
     big[pad_y:pad_y + h, pad_x:pad_x + w] = mask
     glow = dilate(big, 2) & ~big
-    core = erode(big, 2)
+    core = erode(big, 3)  # centro claro del tubo, bordes en neón
 
     def frame(state):
         img = Image.new("RGBA", (fw, fh), CLEAR)
@@ -102,7 +138,7 @@ def neon_sign(mask):
                 inner = x in (1, pw - 2) or y in (1, ph - 2)
                 px[x, y + cable] = C["metal"] if edge else (C["black"] if inner else C["noir"])
         for cx in (10, pw - 11):  # tornillos
-            px[cx, cable + 3] = C["metal"]
+            px[cx, cable + 4] = C["metal"]
         for y in range(ph):
             for x in range(pw):
                 if not big[y, x] and not glow[y, x]:
@@ -132,7 +168,7 @@ def main():
                   C["title"], C["niot"], C["black"]), "title_can_you.png")
     save(shadowed(mask_from_ref(ref, SPANS["?"], 112),
                   C["title"], C["niot"], C["black"]), "title_question.png")
-    save(neon_sign(mask_from_ref(ref, SPANS["NIOT"], 40)), "title_neon_sign.png")
+    save(neon_sign(*niot_mask(ref, 56)), "title_neon_sign.png")
 
 
 if __name__ == "__main__":
