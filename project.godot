@@ -21,6 +21,7 @@ config/icon="res://icon.png"
 
 SaveSystem="*res://scripts/autoload/save_system.gd"
 Music="*res://scripts/autoload/music.gd"
+Flow="*res://scripts/autoload/flow.gd"
 
 [display]
 

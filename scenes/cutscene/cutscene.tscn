@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cutscene/cutscene_player.gd" id="player_gd"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue/dialogue_box.tscn" id="box_tscn"]
+[ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="font"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dialogue/arrow.png" id="arrow_png"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/clic.wav" id="clic_wav"]
+
+[node name="Cutscene" type="Node2D"]
+script = ExtResource("player_gd")
+
+[node name="Black" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="Sprite2D" parent="."]
+centered = false
+
+[node name="Narration" type="Label" parent="."]
+offset_left = 110.0
+offset_top = 110.0
+offset_right = 530.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(0.988, 0.941, 0.851, 1)
+theme_override_constants/line_spacing = 5
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Card" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Date" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 132.0
+offset_right = 640.0
+offset_bottom = 164.0
+theme_override_colors/font_color = Color(0.804, 0.584, 0.871, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+
+[node name="Line" type="ColorRect" parent="Card"]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 172.0
+offset_right = 360.0
+offset_bottom = 173.0
+mouse_filter = 2
+color = Color(0.208, 0.176, 0.282, 1)
+
+[node name="Time" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 178.0
+offset_right = 640.0
+offset_bottom = 226.0
+theme_override_colors/font_color = Color(0.988, 0.941, 0.851, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="DialogueBox" parent="." instance=ExtResource("box_tscn")]
+
+[node name="ScreenArrow" type="TextureRect" parent="."]
+offset_left = 315.0
+offset_top = 316.0
+offset_right = 326.0
+offset_bottom = 325.0
+mouse_filter = 2
+texture = ExtResource("arrow_png")
+
+[node name="ControlsHint" type="Label" parent="."]
+offset_left = 380.0
+offset_top = 4.0
+offset_right = 636.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.42, 0.388, 0.5, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+text = "Ctrl: avanzar rápido · Rueda: historial"
+horizontal_alignment = 2
+
+[node name="History" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Dim" type="ColorRect" parent="History"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.039, 0.031, 0.082, 0.94)
+
+[node name="Title" type="Label" parent="History"]
+offset_left = 40.0
+offset_top = 10.0
+offset_right = 600.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.804, 0.584, 0.871, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+text = "HISTORIAL"
+
+[node name="Text" type="RichTextLabel" parent="History"]
+offset_left = 40.0
+offset_top = 32.0
+offset_right = 600.0
+offset_bottom = 330.0
+mouse_filter = 1
+theme_override_colors/default_color = Color(0.988, 0.941, 0.851, 1)
+theme_override_constants/line_separation = 3
+theme_override_fonts/normal_font = ExtResource("font")
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+scroll_following = true
+
+[node name="Hint" type="Label" parent="History"]
+offset_left = 40.0
+offset_top = 338.0
+offset_right = 600.0
+offset_bottom = 354.0
+theme_override_colors/font_color = Color(0.42, 0.388, 0.5, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+text = "Rueda: desplazar · Clic, Esc o H: volver"
+horizontal_alignment = 2
+
+[node name="Ambient" type="AudioStreamPlayer" parent="."]
+bus = &"Ambient"
+
+[node name="ClicSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("clic_wav")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="FadeLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Fade" type="ColorRect" parent="FadeLayer"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
