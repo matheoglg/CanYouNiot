@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_box.gd" id="box_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dialogue/box.png" id="box_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dialogue/name_tab.png" id="tab_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dialogue/portrait_frame.png" id="frame_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dialogue/arrow.png" id="arrow_png"]
+[ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="font"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/typing.wav" id="typing_wav"]
+
+[node name="DialogueBox" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("box_gd")
+
+[node name="NameTab" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 256.0
+offset_right = 192.0
+offset_bottom = 274.0
+mouse_filter = 2
+texture = ExtResource("tab_png")
+patch_margin_left = 8
+patch_margin_right = 20
+
+[node name="Name" type="Label" parent="NameTab"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 0.0
+offset_right = 200.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.988, 0.941, 0.851, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+
+[node name="Box" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 272.0
+offset_right = 634.0
+offset_bottom = 352.0
+mouse_filter = 2
+texture = ExtResource("box_png")
+
+[node name="Text" type="RichTextLabel" parent="."]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 280.0
+offset_right = 607.0
+offset_bottom = 342.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.988, 0.941, 0.851, 1)
+theme_override_constants/line_separation = 3
+theme_override_fonts/normal_font = ExtResource("font")
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+scroll_active = false
+visible_characters_behavior = 1
+
+[node name="Portrait" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 242.0
+offset_right = 118.0
+offset_bottom = 350.0
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 238.0
+offset_right = 122.0
+offset_bottom = 354.0
+mouse_filter = 2
+texture = ExtResource("frame_png")
+
+[node name="Arrow" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 611.0
+offset_top = 336.0
+offset_right = 622.0
+offset_bottom = 345.0
+mouse_filter = 2
+texture = ExtResource("arrow_png")
+
+[node name="TypingSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("typing_wav")
+volume_db = -10.0
+bus = &"SFX"
