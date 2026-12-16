@@ -5,8 +5,8 @@ IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 
 El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 
-Estado actual: **intro con el logo de NIoT + menú principal funcional** (las demás
-pantallas aún no existen).
+Estado actual: **intro con el logo de NIoT, menú principal y escena de historia
+Pre-Nivel 1** (al terminar la escena se vuelve al menú; el gameplay aún no existe).
 
 ## Flujo al iniciar
 
@@ -54,7 +54,7 @@ scripts/      autoload/ (guardado y música) y un script por componente
 tools/        generadores de arte y sonido (Godot ignora esta carpeta)
 ```
 
-## Regenerar el arte del menú
+## Regenerar el arte
 
 Todo el arte del menú se genera desde la paleta en
 `assets/palettes/canyouniot_noir_menu.gpl`. Si cambias un color, corre:
@@ -70,6 +70,9 @@ python import_detective.py # detective y luz de la tablet desde ref/detective_sh
 python gen_ui.py           # textos de las opciones (fuente m5x7)
 python gen_hat.py          # sombrero cursor
 python gen_bubble.py       # globo de diálogo
+python gen_dialogue_box.py # caja de diálogo, pestaña del nombre, marco del retrato
+python import_portraits.py # retratos de diálogo
+python import_scene.py     # ilustraciones de las escenas de historia
 python ../audio/gen_sfx.py # chispazo de la farola
 ```
 
@@ -86,6 +89,39 @@ y ya no corras su generador (si no, se sobrescribe).
 - **Fuente:** `.ttf` u `.otf` en `assets/fonts/`.
 - **Sprites animados:** sprite sheet horizontal (cuadros del mismo tamaño, uno al lado del otro).
 
+## Escenas de historia
+
+Cada escena es un guion de texto en `data/scenes/`. "Jugar" reproduce
+`pre_nivel_1.txt` y al terminar vuelve al menú.
+
+```
+@personaje Mía = mia                 nombre visible = id del retrato
+@tarjeta 6 de abril de 2026 | 3:00 PM fecha y hora grandes en pantalla negra
+@narracion Texto...                  texto centrado en pantalla negra
+@fondo bus 3                         ilustración assets/sprites/scenes/bus.png, aparece en 3 s
+@negro 2                             la ilustración se apaga en 2 s
+@musica night_in_venice 9 -9         canción, segundos de fundido, volumen en dB
+@musica_fin 3                        la música sale en 3 s
+@ambiente rain_loop 5 -24            sonido de ambiente en loop
+@ambiente_fin 2
+@esperar 1                           pausa
+Mía (sorprendida): “Texto”           diálogo con expresión
+```
+
+Dentro de un diálogo, lo que va **entre paréntesis** se muestra como pensamiento
+(morado) y lo que va **entre asteriscos** como acción (cian). Los textos largos
+se dividen solos en varias cajas.
+
+- **Retratos:** `assets/sprites/portraits/<id>_<expresión>.png`, 108×108. Se generan
+  con `python import_portraits.py` desde `tools/art/ref/portraits/` (PNG de 256×256
+  llamados `Mia_Alegre.png`, `Cristian_Triste.png`, etc.).
+- **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
+  `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
+- **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,
+  lo completan). Mantener Ctrl avanza rápido. Rueda arriba o H abren el historial.
+- **Al exportar el juego**, agrega `*.txt, *.json` en *Export → Resources → Filters to
+  export non-resource files*, o los guiones y datos no se incluyen.
+
 ## Frases de la detective
 
 Están en el nodo `SpeechBubble` de `main_menu.tscn` (propiedad *Phrases* en el
@@ -97,3 +133,6 @@ inspector). Se pueden agregar o quitar sin tocar código.
 - Música del menú: *As I Figure*, Kevin MacLeod ([incompetech.com](https://incompetech.com)).
   Licencia Creative Commons: By Attribution 4.0
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Música de la escena del bus: *Night in Venice*, Kevin MacLeod
+  ([incompetech.com](https://incompetech.com)).
+- Música de la escena de la garita: *Just As Soon* (autor y licencia por confirmar).
