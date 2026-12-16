@@ -1,6 +1,8 @@
 extends Node2D
 ## Menú principal: opciones, estado de "Continuar", aviso de "Próximamente"
-## y música (autoload Music). Las pantallas siguientes aún no existen.
+## y música (autoload Music). "Jugar" inicia la escena de historia del nivel 1.
+
+const FIRST_SCENE := "res://data/scenes/pre_nivel_1.txt"
 
 @onready var _buttons: VBoxContainer = $Options
 @onready var _play: TextureButton = $Options/Play
@@ -15,6 +17,7 @@ extends Node2D
 
 var _focus_from_mouse := false
 var _toast_tween: Tween
+var _leaving := false
 
 
 func _ready() -> void:
@@ -26,7 +29,7 @@ func _ready() -> void:
 	for b: TextureButton in _buttons.get_children():
 		b.mouse_entered.connect(_on_mouse_entered.bind(b))
 		b.focus_entered.connect(_on_focus_entered.bind(b))
-	_play.pressed.connect(_coming_soon.bind(_play))
+	_play.pressed.connect(_on_play)
 	_continue.pressed.connect(_coming_soon.bind(_continue))
 	_options.pressed.connect(_coming_soon.bind(_options))
 	_credits.pressed.connect(_coming_soon.bind(_credits))
@@ -83,6 +86,24 @@ func _coming_soon(b: TextureButton) -> void:
 	_toast_tween.tween_interval(0.9)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
 	_toast_tween.tween_callback(_toast.hide)
+
+
+## Fundido a negro y arranca la historia. Al terminar vuelve al menú
+## (todavía no hay gameplay).
+func _on_play() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	_blip()
+	if _hat:
+		_hat.tap()
+	Music.stop(1.0)
+	if _fade:
+		_fade.show()
+		var tw := create_tween()
+		tw.tween_property(_fade, "color:a", 1.0, 1.0).from(0.0)
+		await tw.finished
+	Flow.play_cutscene(FIRST_SCENE)
 
 
 func _on_quit() -> void:
