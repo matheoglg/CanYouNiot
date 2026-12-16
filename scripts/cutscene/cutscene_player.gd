@@ -17,10 +17,11 @@ const SILENT_DB := -50.0
 
 ## Guion por defecto (si se abre esta escena directamente desde el editor).
 @export_file("*.txt") var default_script := "res://data/scenes/pre_nivel_1.txt"
-## Segundos por cuadro de las ilustraciones animadas.
+## Segundos por cuadro de las ilustraciones animadas (si el guion no dice otro).
 @export var frame_time := 0.14
 
 @onready var _bg: Sprite2D = $Background
+@onready var _bg_blend: Sprite2D = $Background/Blend
 @onready var _box: Control = $DialogueBox
 @onready var _narration: Label = $Narration
 @onready var _card_date: Label = $Card/Date
@@ -40,6 +41,8 @@ var _waiting := false
 var _reveal: Tween             # fundido de narración/tarjeta en curso
 var _ambient_tween: Tween
 var _frame_t := 0.0
+var _bg_frame_time := 0.14
+var _bg_smooth := false        # fundido entre cuadros (para movimientos lentos)
 var _skip_t := 0.0
 var _arrow_tween: Tween
 var _arrow_y := 0.0
@@ -76,7 +79,8 @@ func _run(cmds: Array[Dictionary]) -> void:
 			"narracion":
 				await _show_narration(cmd.arg)
 			"fondo":
-				await _show_background(cmd.args[0], _num(cmd.args, 1, 2.0))
+				await _show_background(cmd.args[0], _num(cmd.args, 1, 2.0),
+						_num(cmd.args, 2, frame_time), cmd.args.has("suave"))
 			"negro":
 				await _to_black(_num(cmd.args, 0, 1.5))
 			"musica":
@@ -143,7 +147,9 @@ func _reveal_and_wait(node: CanvasItem) -> void:
 	await out.finished
 
 
-func _show_background(name: String, fade: float) -> void:
+## time_per_frame: segundos por cuadro. smooth: cada cuadro aparece con un
+## fundido sobre el anterior, para animaciones lentas como el vaho del bus.
+func _show_background(name: String, fade: float, time_per_frame: float, smooth: bool) -> void:
 	var tex := load(SCENES_DIR % name) as Texture2D
 	if tex == null:
 		push_error("Ilustración no encontrada: %s" % name)
@@ -151,6 +157,14 @@ func _show_background(name: String, fade: float) -> void:
 	_bg.texture = tex
 	_bg.hframes = maxi(1, tex.get_width() / FRAME_W)
 	_bg.frame = 0
+	_bg_blend.texture = tex
+	_bg_blend.hframes = _bg.hframes
+	_bg_blend.frame = 1 % _bg.hframes
+	_bg_blend.self_modulate.a = 0.0
+	_bg_blend.visible = smooth and _bg.hframes > 1
+	_bg_frame_time = maxf(time_per_frame, 0.01)
+	_bg_smooth = smooth
+	_frame_t = 0.0
 	_bg.visible = true
 	_bg.modulate = Color.BLACK
 	var tw := create_tween()
@@ -241,9 +255,12 @@ func _process(delta: float) -> void:
 	# ilustración animada
 	if _bg.visible and _bg.hframes > 1:
 		_frame_t += delta
-		if _frame_t >= frame_time:
-			_frame_t -= frame_time
+		if _frame_t >= _bg_frame_time:
+			_frame_t -= _bg_frame_time
 			_bg.frame = (_bg.frame + 1) % _bg.hframes
+			_bg_blend.frame = (_bg.frame + 1) % _bg.hframes
+		if _bg_smooth:
+			_bg_blend.self_modulate.a = _frame_t / _bg_frame_time
 	# Ctrl mantenido: avanza rápido
 	if _skipping():
 		_skip_t += delta

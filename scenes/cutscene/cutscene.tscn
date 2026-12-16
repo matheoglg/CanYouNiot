@@ -18,6 +18,10 @@ color = Color(0, 0, 0, 1)
 [node name="Background" type="Sprite2D" parent="."]
 centered = false
 
+[node name="Blend" type="Sprite2D" parent="Background"]
+visible = false
+centered = false
+
 [node name="Narration" type="Label" parent="."]
 offset_left = 110.0
 offset_top = 110.0

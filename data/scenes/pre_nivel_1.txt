@@ -11,7 +11,8 @@
 @musica night_in_venice 9 -9
 @ambiente rain_loop 5 -24
 @narracion En el bus de la ruta 52, una linda señorita va sentada camino a su universidad en la ciudad de Guayaquil, donde la lluvia no cae, se instala.
-@fondo bus 3.5
+# vaho en la ventana: 4 cuadros de 0.9 s con fundido = un ciclo cada 3.6 s
+@fondo bus 3.5 0.9 suave
 
 Mía (alegre): “Encantada, soy Mía, Mía Watson, miembro oficial del club NIoT en la universidad a la que me dirijo ahora mismo, ¿por qué me uní? Porque me gusta el color morado.”
 Mía (melancolica): “La verdad la vida ha sido un poco dura desde que salí del colegio, incluso ahora me encuentro sola, yendo a la universidad con esta lluvia torrencial. Hace dos días fue mi cumpleaños y el único regalo que me dieron fue una advertencia por no pagar a tiempo mi arriendo, como si fuera fácil obtener dinero…, al menos mi familia y amigos me felicitaron por mensaje, pero no es lo mismo sinceramente.”

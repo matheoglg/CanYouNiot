@@ -99,6 +99,7 @@ Cada escena es un guion de texto en `data/scenes/`. "Jugar" reproduce
 @tarjeta 6 de abril de 2026 | 3:00 PM fecha y hora grandes en pantalla negra
 @narracion Texto...                  texto centrado en pantalla negra
 @fondo bus 3                         ilustración assets/sprites/scenes/bus.png, aparece en 3 s
+@fondo bus 3 0.9 suave               ...con 0.9 s por cuadro y fundido entre cuadros
 @negro 2                             la ilustración se apaga en 2 s
 @musica night_in_venice 9 -9         canción, segundos de fundido, volumen en dB
 @musica_fin 3                        la música sale en 3 s
