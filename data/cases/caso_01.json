@@ -1,0 +1,132 @@
+{
+	"id": "caso_01",
+	"numero": 1,
+	"titulo": "LA NEVERA VACÍA",
+	"lugar": "CASA DE DON CRISTIAN",
+	"estado_mia": "ENDEUDADA",
+	"mapa": {
+		"tamano": [175, 103],
+		"cuartos": [
+			{"id": "lavanderia", "nombre": "LAVAND.", "rect": [0, 0, 46, 40]},
+			{"id": "cocina", "nombre": "COCINA", "rect": [46, 0, 72, 40]},
+			{"id": "dormitorio", "nombre": "DORMIT.", "rect": [118, 0, 57, 40]},
+			{"id": "pasillo", "nombre": "PASILLO", "rect": [0, 40, 175, 22]},
+			{"id": "bano", "nombre": "BAÑO", "rect": [0, 62, 40, 41]},
+			{"id": "sala", "nombre": "SALA", "rect": [40, 62, 89, 41]},
+			{"id": "entrada", "nombre": "ENTRADA", "rect": [129, 62, 46, 41]}
+		],
+		"puertas": [
+			[18, 40, 10, 0], [70, 40, 12, 0], [140, 40, 10, 0],
+			[12, 62, 10, 0], [70, 62, 14, 0], [129, 80, 0, 10],
+			[175, 78, 0, 12], [0, 22, 0, 8]
+		]
+	},
+	"sensores": [
+		{
+			"id": "nevera",
+			"codigo": "SENSOR 01",
+			"tipo": "CONTACTO",
+			"nombre": "NEVERA",
+			"icono": "nevera",
+			"cuarto": "cocina",
+			"pos": [58, 15],
+			"eventos": [
+				{"fecha": "05/04", "hora": "19:02", "texto": "ABIERTA (24s)"},
+				{"fecha": "05/04", "hora": "21:15", "texto": "ABIERTA (8s)"},
+				{"fecha": "05/04", "hora": "23:20", "texto": "ABIERTA (11s)"},
+				{"fecha": "06/04", "hora": "02:46", "texto": "APERTURA ASISTIDA (BOTÓN)", "pista": "c_nevera"},
+				{"fecha": "06/04", "hora": "02:46", "texto": "CERRADA TRAS 41s"},
+				{"fecha": "06/04", "hora": "02:47", "texto": "TEMP. INTERNA: 4°C A 7°C"},
+				{"fecha": "06/04", "hora": "06:32", "texto": "ABIERTA (19s)"},
+				{"fecha": "06/04", "hora": "07:10", "texto": "ABIERTA (6s)"}
+			]
+		},
+		{
+			"id": "pir_cocina",
+			"codigo": "SENSOR 02",
+			"tipo": "PIR",
+			"nombre": "COCINA",
+			"icono": "pir",
+			"cuarto": "cocina",
+			"pos": [90, 15],
+			"eventos": [
+				{"fecha": "05/04", "hora": "22:00", "texto": "MODO ANTI-MASCOTAS ACTIVO"},
+				{"fecha": "05/04", "hora": "23:00", "texto": "23:00-00:00 · 1 DETECCIÓN"},
+				{"fecha": "06/04", "hora": "00:00", "texto": "00:00-01:00 · 0 DETECCIONES"},
+				{"fecha": "06/04", "hora": "01:00", "texto": "01:00-02:00 · 0 DETECCIONES"},
+				{"fecha": "06/04", "hora": "02:00", "texto": "02:00-03:00 · 0 DETECCIONES", "pista": "c_pir_cocina"},
+				{"fecha": "06/04", "hora": "03:00", "texto": "03:00-04:00 · 0 DETECCIONES"},
+				{"fecha": "06/04", "hora": "06:00", "texto": "06:00-07:00 · 2 DETECCIONES"}
+			]
+		},
+		{
+			"id": "pir_pasillo",
+			"codigo": "SENSOR 03",
+			"tipo": "PIR",
+			"nombre": "PASILLO",
+			"icono": "pir",
+			"cuarto": "pasillo",
+			"pos": [104, 42],
+			"eventos": [
+				{"fecha": "05/04", "hora": "23:18", "texto": "MOVIMIENTO"},
+				{"fecha": "05/04", "hora": "23:24", "texto": "MOVIMIENTO"},
+				{"fecha": "06/04", "hora": "02:41", "texto": "MOVIMIENTO (BAJA ALTURA)", "pista": "c_pir_pasillo"},
+				{"fecha": "06/04", "hora": "02:58", "texto": "MOVIMIENTO (BAJA ALTURA)", "pista": "c_pir_pasillo_2"},
+				{"fecha": "06/04", "hora": "06:30", "texto": "MOVIMIENTO"}
+			]
+		},
+		{
+			"id": "gatera",
+			"codigo": "SENSOR 04",
+			"tipo": "GATERA",
+			"nombre": "CHIP",
+			"icono": "gatera",
+			"cuarto": "lavanderia",
+			"pos": [6, 17],
+			"eventos": [
+				{"fecha": "05/04", "hora": "20:00", "texto": "AUTOTEST OK"},
+				{"fecha": "06/04", "hora": "02:41", "texto": "ENTRADA · CHIP ...456789 (NO REG.)", "pista": "c_gatera"},
+				{"fecha": "06/04", "hora": "02:58", "texto": "SALIDA · CHIP ...456789 (NO REG.)", "pista": "c_gatera_2"},
+				{"fecha": "06/04", "hora": "06:00", "texto": "AUTOTEST OK"}
+			]
+		},
+		{
+			"id": "cerradura",
+			"codigo": "SENSOR 05",
+			"tipo": "CERRADURA",
+			"nombre": "PUERTA",
+			"icono": "cerradura",
+			"cuarto": "entrada",
+			"pos": [150, 76],
+			"eventos": [
+				{"fecha": "05/04", "hora": "18:40", "texto": "ABIERTA CON CÓDIGO"},
+				{"fecha": "05/04", "hora": "18:41", "texto": "CERRADA"},
+				{"fecha": "05/04", "hora": "23:05", "texto": "BLOQUEO NOCTURNO ACTIVO", "pista": "c_puerta"},
+				{"fecha": "06/04", "hora": "07:30", "texto": "ABIERTA DESDE DENTRO"},
+				{"fecha": "06/04", "hora": "07:31", "texto": "CERRADA"}
+			]
+		}
+	],
+	"preguntas": [
+		{
+			"texto": "¿Cuándo desaparece la comida?",
+			"pistas": ["c_nevera"],
+			"respuesta": "02:46. La nevera se abrió con el botón asistido."
+		},
+		{
+			"texto": "¿Alguien entró por la puerta principal?",
+			"pistas": ["c_puerta"],
+			"respuesta": "No. La puerta quedó bloqueada desde las 23:05."
+		},
+		{
+			"texto": "¿Fue una persona?",
+			"pistas": ["c_pir_cocina", "c_pir_pasillo|c_pir_pasillo_2"],
+			"respuesta": "No. Algo pequeño cruzó el pasillo y el PIR anti-mascotas no vio a nadie."
+		},
+		{
+			"texto": "¿Quién se come la comida y por dónde entra?",
+			"pistas": ["c_gatera|c_gatera_2"],
+			"respuesta": "Un gato sin registrar. Entra por la gatera de la lavandería."
+		}
+	]
+}
