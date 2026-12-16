@@ -3,6 +3,7 @@ extends Node2D
 ## y música (autoload Music). "Jugar" inicia la escena de historia del nivel 1.
 
 const FIRST_SCENE := "res://data/scenes/pre_nivel_1.txt"
+const FIRST_CASE := "res://data/cases/caso_01.json"
 
 @onready var _buttons: VBoxContainer = $Options
 @onready var _play: TextureButton = $Options/Play
@@ -103,7 +104,7 @@ func _on_play() -> void:
 		var tw := create_tween()
 		tw.tween_property(_fade, "color:a", 1.0, 1.0).from(0.0)
 		await tw.finished
-	Flow.play_cutscene(FIRST_SCENE)
+	Flow.play_level(FIRST_SCENE, FIRST_CASE)
 
 
 func _on_quit() -> void:
