@@ -20,6 +20,9 @@ extends Node2D
 @export var pause_range := Vector2(9.0, 10.0)
 @export var max_text_width := 150
 @export var padding := Vector2i(5, 3)
+## Qué parte de la caja queda a la izquierda de la colita: 1 = toda (menú),
+## 0.5 = centrada sobre ella (oficina, para no salirse del panel).
+@export_range(0.0, 1.0) var box_anchor := 1.0
 
 @onready var _box: NinePatchRect = $Box
 @onready var _label: Label = $Box/Text
@@ -89,8 +92,8 @@ func _show(text: String) -> void:
 	_label.size.y = text_h
 	var box_size := Vector2i(ceili(text_w), text_h) + padding * 2
 	_box.size = box_size
-	# la caja queda arriba a la izquierda de la colita
-	_box.position = Vector2(-1 - box_size.x, -5 - box_size.y)
+	# la caja queda arriba de la colita (a la izquierda o centrada)
+	_box.position = Vector2(roundf(-1 - box_size.x * box_anchor), -5 - box_size.y)
 	_tail.position = Vector2(-9, -6)
 	scale = Vector2(0.2, 0.2)
 	visible = true
