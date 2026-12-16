@@ -5,8 +5,8 @@ IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 
 El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 
-Estado actual: **intro con el logo de NIoT, menú principal y escena de historia
-Pre-Nivel 1** (al terminar la escena se vuelve al menú; el gameplay aún no existe).
+Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
+Pre-Nivel 1 y la investigación del caso 1** (al concluir el caso se vuelve al menú).
 
 ## Flujo al iniciar
 
@@ -23,7 +23,7 @@ Cualquier tecla o clic se salta la intro. Los tiempos se cambian en el nodo
 ## Requisitos
 
 - [Godot 4.8](https://godotengine.org/download) (versión estándar, no .NET)
-- Python 3 con `pillow`, `numpy` y `scipy` (solo para regenerar arte y sonidos)
+- Python 3 con `pillow`, `numpy`, `scipy` y `opencv-python` (solo para regenerar arte y sonidos)
 
 ## Cómo correrlo
 
@@ -48,7 +48,7 @@ assets/
   sprites/    PNG exportados, agrupados por pantalla
   audio/      music/ (ogg), sfx/ (wav), ambient/ (ogg en loop)
   fonts/      fuente para los menús del juego y los diálogos
-data/         datos en JSON (ventanas del menú, más adelante casos y logs)
+data/         casos (cases/*.json) y guiones de escenas (scenes/*.txt)
 scenes/       escenas .tscn por pantalla
 scripts/      autoload/ (guardado y música) y un script por componente
 tools/        generadores de arte y sonido (Godot ignora esta carpeta)
@@ -60,7 +60,7 @@ Todo el arte del menú se genera desde la paleta en
 `assets/palettes/canyouniot_noir_menu.gpl`. Si cambias un color, corre:
 
 ```bash
-pip install pillow numpy scipy
+pip install pillow numpy scipy opencv-python
 cd tools/art
 python gen_background.py   # cielo, edificios y ventanas
 python gen_title.py        # título y letrero neón (desde ref/title_font_ref.png)
@@ -73,6 +73,9 @@ python gen_bubble.py       # globo de diálogo
 python gen_dialogue_box.py # caja de diálogo, pestaña del nombre, marco del retrato
 python import_portraits.py # retratos de diálogo
 python import_scene.py     # ilustraciones de las escenas de historia
+python gen_office.py       # oficina NIoT (Mía, café, tuppers, letrero) desde ref/office/
+python gen_gameplay_ui.py  # marco, botones e iconos de la investigación
+python import_notebook.py  # libreta grande desde ref/gameplay/libreta.png
 python ../audio/gen_sfx.py # chispazo de la farola
 ```
 
@@ -123,10 +126,36 @@ se dividen solos en varias cajas.
 - **Al exportar el juego**, agrega `*.txt, *.json` en *Export → Resources → Filters to
   export non-resource files*, o los guiones y datos no se incluyen.
 
+## Investigación (gameplay)
+
+`scenes/gameplay/investigation.tscn` carga el caso que indique `Flow`
+(`Flow.play_level(guion, caso)` reproduce la escena de historia y luego el caso).
+
+| Zona | Qué hace |
+|---|---|
+| Header | Engranaje (sin menú aún), silenciar música (bus `Music`), caso y estado de Mía |
+| Mapa | Plano de la casa; clic en un sensor lo abre en el visor. Orbe gris = sin revisar, cian = viéndolo, morado = revisado |
+| Visor | Registros del sensor. Clic (o ↑/↓) elige una línea, flechas (o ←/→) cambian de página, "Marcar como pista" (o Enter / doble clic) la guarda |
+| Libreta | Icono arriba a la derecha del visor. Pistas a la izquierda (con páginas), preguntas a la derecha; "Concluir caso" se activa con todas respondidas. Esc la cierra |
+| Timeline | Pistas en orden de hora; las flechas mueven el carrusel |
+| Oficina | Clic en la taza (sorbo), los tuppers o el letrero; Mía dice frases cada cierto rato |
+
+### Formato de un caso (`data/cases/*.json`)
+
+- `mapa.cuartos`: `{id, nombre, rect: [x, y, ancho, alto]}` en un plano de 175×103.
+- `mapa.puertas`: `[x, y, ancho, 0]` (hueco horizontal) o `[x, y, 0, alto]` (vertical).
+- `sensores`: `{id, codigo, tipo, nombre, icono, pos, eventos}`; cada evento es
+  `{fecha, hora, texto}` y, si es pista del caso, `"pista": "id"`.
+- `preguntas`: `{texto, pistas, respuesta}`. En `pistas`, cada elemento es un
+  requisito; `"a|b"` significa que sirve cualquiera de las dos.
+
+Cualquier línea se puede marcar, pero solo las que tienen `pista` responden preguntas.
+
 ## Frases de la detective
 
 Están en el nodo `SpeechBubble` de `main_menu.tscn` (propiedad *Phrases* en el
-inspector). Se pueden agregar o quitar sin tocar código.
+inspector). Se pueden agregar o quitar sin tocar código. Las de Mía en la
+oficina están en el nodo `Office` de `investigation.tscn`.
 
 ## Créditos
 
