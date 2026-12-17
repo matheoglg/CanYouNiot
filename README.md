@@ -74,7 +74,7 @@ python gen_dialogue_box.py # caja de diálogo, pestaña del nombre, marco del re
 python import_portraits.py # retratos de diálogo
 python import_scene.py     # ilustraciones de las escenas de historia
 python gen_office.py       # oficina NIoT (Mía, café, tuppers, letrero) desde ref/office/
-python gen_gameplay_ui.py  # marco, botones e iconos de la investigación
+python gen_gameplay_ui.py  # marcos, botones, iconos y cursores de la investigación
 python import_notebook.py  # libreta grande desde ref/gameplay/libreta.png
 python ../audio/gen_sfx.py # chispazo de la farola
 ```
@@ -101,6 +101,7 @@ Cada escena es un guion de texto en `data/scenes/`. "Jugar" reproduce
 @personaje Mía = mia                 nombre visible = id del retrato
 @tarjeta 6 de abril de 2026 | 3:00 PM fecha y hora grandes en pantalla negra
 @narracion Texto...                  texto centrado en pantalla negra
+@nota Texto... | -M                  texto centrado con una firma abajo a la derecha
 @fondo bus 3                         ilustración assets/sprites/scenes/bus.png, aparece en 3 s
 @fondo bus 3 0.9 suave               ...con 0.9 s por cuadro y fundido entre cuadros
 @negro 2                             la ilustración se apaga en 2 s
@@ -128,28 +129,37 @@ se dividen solos en varias cajas.
 
 ## Investigación (gameplay)
 
-`scenes/gameplay/investigation.tscn` carga el caso que indique `Flow`
-(`Flow.play_level(guion, caso)` reproduce la escena de historia y luego el caso).
+`scenes/gameplay/investigation.tscn` carga el caso que indique `Flow`.
+`Flow.play_level(guion, caso, guion_final)` reproduce la escena de historia, luego
+el caso y, al resolverlo, la escena final antes de volver al menú.
+
+Al entrar suena la radio policial en negro (clic la salta); después los paneles
+llegan uno a uno y empieza la música en orden aleatorio.
 
 | Zona | Qué hace |
 |---|---|
-| Header | Engranaje (sin menú aún), silenciar música (bus `Music`), caso y estado de Mía |
-| Mapa | Plano de la casa; clic en un sensor lo abre en el visor. Orbe gris = sin revisar, cian = viéndolo, morado = revisado |
-| Visor | Registros del sensor. Clic (o ↑/↓) elige una línea, flechas (o ←/→) cambian de página, "Marcar como pista" (o Enter / doble clic) la guarda |
-| Libreta | Icono arriba a la derecha del visor. Pistas a la izquierda (con páginas), preguntas a la derecha; "Concluir caso" se activa con todas respondidas. Esc la cierra |
-| Timeline | Pistas en orden de hora; las flechas mueven el carrusel |
-| Oficina | Clic en la taza (sorbo), los tuppers o el letrero; Mía dice frases cada cierto rato |
+| Header | Rueda: menú con *Opciones* (vacío por ahora) y *Salir al menú principal* (pide confirmación y guarda la partida). Botón para silenciar la música (bus `Music`). Caso y estado de Mía |
+| Mapa | Plano con puertas, ventanas y muebles; clic en un sensor lo abre en el visor. Orbe gris = sin revisar, cian = viéndolo, morado = revisado |
+| Visor | Registros del sensor. Clic (o ↑/↓) elige una línea, flechas (o ←/→) cambian de página. "Marcar como pista" (o Enter / doble clic) la guarda; en una línea ya marcada el botón dice "Quitar pista" |
+| Timeline | Pistas en orden de hora; las flechas mueven el carrusel. Clic en una pista: descripción breve y opción de quitarla |
+| Libreta | Pistas a la izquierda (con páginas). A la derecha, las preguntas de una en una: sus opciones aparecen al marcar las pistas que las respaldan. Correcta = verde, incorrecta = roja. "Concluir caso" se activa con todas respondidas |
+| Oficina | Clic en la taza (sorbo), los tuppers o el letrero; Mía teclea, usa el mouse y dice frases cada cierto rato |
+
+"Continuar" en el menú vuelve a la investigación guardada (`user://save.json`):
+pistas, respuestas y sensores revisados. Al resolver el caso se borra.
 
 ### Formato de un caso (`data/cases/*.json`)
 
 - `mapa.cuartos`: `{id, nombre, rect: [x, y, ancho, alto]}` en un plano de 175×103.
-- `mapa.puertas`: `[x, y, ancho, 0]` (hueco horizontal) o `[x, y, 0, alto]` (vertical).
+- `mapa.puertas`: `{x, y, largo, eje: "h"|"v", abre: 1|-1}`; opcionales `arco`
+  (hueco sin hoja), `principal` (marco grueso) y `gatera`.
+- `mapa.ventanas`: `{x, y, largo, eje}` sobre paredes exteriores.
+- `mapa.muebles`: `{tipo, rect}`; tipos: `cama`, `sofa`, `mesa`, `meson`, `velador`,
+  `lavadora`, `inodoro`, `ducha`, `tv`, `tapete`.
 - `sensores`: `{id, codigo, tipo, nombre, icono, pos, eventos}`; cada evento es
-  `{fecha, hora, texto}` y, si es pista del caso, `"pista": "id"`.
-- `preguntas`: `{texto, pistas, respuesta}`. En `pistas`, cada elemento es un
-  requisito; `"a|b"` significa que sirve cualquiera de las dos.
-
-Cualquier línea se puede marcar, pero solo las que tienen `pista` responden preguntas.
+  `{fecha, hora, texto, detalle}` y, si alguna opción lo usa, un `id`.
+- `preguntas`: `{texto, opciones}`; cada opción es `{texto, pistas: [id de evento],
+  correcta}`. La opción aparece cuando cualquiera de sus pistas está marcada.
 
 ## Frases de la detective
 
@@ -166,3 +176,10 @@ oficina están en el nodo `Office` de `investigation.tscn`.
 - Música de la escena del bus: *Night in Venice*, Kevin MacLeod
   ([incompetech.com](https://incompetech.com)).
 - Música de la escena de la garita: *Just As Soon* (autor y licencia por confirmar).
+- Música de la investigación: *Cool Vibes*, *Niles Blues*, *OctoBlues* y
+  *Opportunity Walks*, Kevin MacLeod ([incompetech.com](https://incompetech.com)),
+  CC BY 4.0. Normalizadas a -22 LUFS.
+- Radio policial y efectos de la libreta, el lápiz, los sensores y las respuestas:
+  autor y licencia por confirmar.
+- Fuente **Tiny5** (The Tiny5 Project Authors), SIL Open Font License 1.1
+  (`assets/fonts/tiny5_OFL.txt`).
