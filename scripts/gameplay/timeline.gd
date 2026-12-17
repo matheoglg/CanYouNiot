@@ -1,13 +1,17 @@
 extends Control
 ## Línea de tiempo de las pistas marcadas, ordenadas por hora. Se ven tres:
-## la del centro más grande; las flechas desplazan el carrusel.
+## la del centro con el marco más grande; las flechas desplazan el carrusel.
+## Clic en una pista: la centra y pide mostrar su descripción.
 
 signal clue_focused(clue: Dictionary)
+signal clue_clicked(clue: Dictionary, rect: Rect2)
 
 const CARD := Vector2(60, 36)
 const SPACING := 112.0
 const LINE_Y := 33
-const SIDE_SCALE := 0.8
+## Marco de las tarjetas laterales: más chico que el del centro (sin escalar
+## el texto, que con escala no entera se ve cortado).
+const SIDE_INSET := Vector2(4, 3)
 const ANIM := 0.25
 
 var _clues: Array = []
@@ -21,7 +25,6 @@ var _line: ColorRect
 
 
 func _ready() -> void:
-	clip_contents = true
 	var title := UI.label("TIMELINE", UI.LILAC, Vector2(0, 0))
 	title.size = Vector2(size.x, 13)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -68,13 +71,29 @@ func add_clue(clue: Dictionary) -> void:
 	var card := _make_card(clue)
 	_track.add_child(card)
 	_cards.insert(at, card)
-	# la nueva aparece desde su lugar, pequeña, y el carrusel se centra en ella
-	card.position = _slot_pos(at - _current)
-	card.scale = Vector2(0.2, 0.2)
+	# la nueva aparece en su lugar y el carrusel se centra en ella
+	card.position = _slot_pos(at - _current) + Vector2(0, 8)
 	card.modulate.a = 0.0
 	_current = at
 	_layout(true)
 	_update_controls()
+
+
+func remove_clue(key: String) -> void:
+	for i in _clues.size():
+		if _clues[i].key == key:
+			_clues.remove_at(i)
+			var card := _cards[i]
+			_cards.remove_at(i)
+			var tw := card.create_tween()
+			tw.tween_property(card, "modulate:a", 0.0, 0.15)
+			tw.tween_callback(card.queue_free)
+			if _current >= i and _current > 0:
+				_current -= 1
+			_current = clampi(_current, 0, maxi(0, _clues.size() - 1))
+			_layout(true)
+			_update_controls()
+			return
 
 
 func _make_card(clue: Dictionary) -> Control:
@@ -82,7 +101,7 @@ func _make_card(clue: Dictionary) -> Control:
 	card.size = CARD
 	card.pivot_offset = CARD / 2
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.tooltip_text = ""
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var bg := NinePatchRect.new()
 	bg.name = "Bg"
 	bg.texture = UI.tex("clue_card")
@@ -103,10 +122,14 @@ func _make_card(clue: Dictionary) -> Control:
 	card.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			var i := _cards.find(card)
-			if i >= 0 and i != _current:
+			if i < 0:
+				return
+			if i != _current:
 				_current = i
 				_layout(true)
-				_update_controls())
+				_update_controls()
+			# la descripción sale sobre el lugar del centro, adonde va la tarjeta
+			clue_clicked.emit(_clues[i], Rect2(_track.global_position + _slot_pos(0), CARD)))
 	return card
 
 
@@ -120,10 +143,10 @@ func _layout(animate: bool) -> void:
 		var card := _cards[i]
 		var off := i - _current
 		var target := _slot_pos(clampi(off, -2, 2))
-		var sc := Vector2.ONE if off == 0 else Vector2(SIDE_SCALE, SIDE_SCALE)
-		var alpha := 1.0 if off == 0 else (0.75 if absi(off) == 1 else 0.0)
-		(card.get_node("Bg") as NinePatchRect).texture = UI.tex(
-				"clue_card_center" if off == 0 else "clue_card")
+		var inset := Vector2.ZERO if off == 0 else SIDE_INSET
+		var alpha := 1.0 if off == 0 else (0.7 if absi(off) == 1 else 0.0)
+		var bg := card.get_node("Bg") as NinePatchRect
+		bg.texture = UI.tex("clue_card_center" if off == 0 else "clue_card")
 		card.z_index = 1 if off == 0 else 0
 		card.mouse_filter = Control.MOUSE_FILTER_STOP if absi(off) <= 1 \
 				else Control.MOUSE_FILTER_IGNORE
@@ -131,12 +154,20 @@ func _layout(animate: bool) -> void:
 			var tw := card.create_tween().set_parallel()
 			tw.tween_property(card, "position", target, ANIM) \
 					.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tw.tween_property(card, "scale", sc, ANIM).set_trans(Tween.TRANS_BACK) \
+			tw.tween_property(bg, "position", inset, ANIM).set_trans(Tween.TRANS_BACK) \
+					.set_ease(Tween.EASE_OUT)
+			tw.tween_property(bg, "size", CARD - inset * 2, ANIM).set_trans(Tween.TRANS_BACK) \
 					.set_ease(Tween.EASE_OUT)
 			tw.tween_property(card, "modulate:a", alpha, ANIM)
+			# al final, a píxel entero
+			tw.chain().tween_callback(func():
+				card.position = target
+				bg.position = inset
+				bg.size = CARD - inset * 2)
 		else:
 			card.position = target
-			card.scale = sc
+			bg.position = inset
+			bg.size = CARD - inset * 2
 			card.modulate.a = alpha
 	if not _clues.is_empty():
 		clue_focused.emit(_clues[_current])
