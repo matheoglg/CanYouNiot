@@ -35,6 +35,7 @@ const SILENT_DB := -50.0
 @onready var _clic: AudioStreamPlayer = $ClicSfx
 @onready var _fade: ColorRect = $FadeLayer/Fade
 
+var _signature: Label = null
 var _characters := {}          # nombre visible → id de retrato
 var _last_expr := {}           # id → última expresión usada
 var _waiting := false
@@ -78,6 +79,8 @@ func _run(cmds: Array[Dictionary]) -> void:
 				await _show_card(cmd.arg)
 			"narracion":
 				await _show_narration(cmd.arg)
+			"nota":
+				await _show_note(cmd.arg)
 			"fondo":
 				await _show_background(cmd.args[0], _num(cmd.args, 1, 2.0),
 						_num(cmd.args, 2, frame_time), cmd.args.has("suave"))
@@ -132,6 +135,32 @@ func _show_narration(text: String) -> void:
 	_narration.text = text
 	_add_history("[color=#a8a0b8]%s[/color]" % _escape(text))
 	await _reveal_and_wait(_narration)
+
+
+## Texto centrado con una firma abajo a la derecha ("@nota Texto | -M").
+func _show_note(arg: String) -> void:
+	var parts := arg.split("|")
+	var sign := parts[1].strip_edges() if parts.size() > 1 else ""
+	if _signature == null:
+		_signature = _narration.duplicate() as Label
+		_signature.name = "Signature"
+		_signature.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_signature.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_signature.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_signature.position = Vector2(400, 290)
+		_signature.size = Vector2(200, 40)
+		_signature.add_theme_font_size_override("font_size", 32)
+		_signature.add_theme_color_override("font_color", Color("#cd95de"))
+		_narration.get_parent().add_child(_signature)
+	_signature.text = sign
+	_signature.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_interval(_d(0.9))
+	tw.tween_property(_signature, "modulate:a", 1.0, _d(0.6))
+	await _show_narration(parts[0].strip_edges())
+	var out := create_tween()
+	out.tween_property(_signature, "modulate:a", 0.0, _d(0.3))
+	await out.finished
 
 
 ## Aparece un texto en pantalla negra, espera el clic y se desvanece.

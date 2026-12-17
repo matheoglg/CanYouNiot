@@ -6,6 +6,7 @@ extends RefCounted
 ##   @personaje Mía = mia            nombre que aparece → id del retrato
 ##   @tarjeta 6 de abril | 3:00 PM   fecha grande y hora en pantalla negra
 ##   @narracion Texto...             texto centrado en pantalla negra
+##   @nota Texto... | -M             texto centrado con firma abajo a la derecha
 ##   @fondo bus 3                    ilustración (assets/sprites/scenes/bus.png), fundido en 3 s
 ##   @fondo bus 3 0.9 suave          ...con 0.9 s por cuadro y fundido entre cuadros
 ##   @negro 2                        la ilustración se apaga a negro en 2 s
