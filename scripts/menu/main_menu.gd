@@ -4,6 +4,7 @@ extends Node2D
 
 const FIRST_SCENE := "res://data/scenes/pre_nivel_1.txt"
 const FIRST_CASE := "res://data/cases/caso_01.json"
+const FIRST_OUTRO := "res://data/scenes/post_nivel_1.txt"
 
 @onready var _buttons: VBoxContainer = $Options
 @onready var _play: TextureButton = $Options/Play
@@ -31,7 +32,7 @@ func _ready() -> void:
 		b.mouse_entered.connect(_on_mouse_entered.bind(b))
 		b.focus_entered.connect(_on_focus_entered.bind(b))
 	_play.pressed.connect(_on_play)
-	_continue.pressed.connect(_coming_soon.bind(_continue))
+	_continue.pressed.connect(_on_continue)
 	_options.pressed.connect(_coming_soon.bind(_options))
 	_credits.pressed.connect(_coming_soon.bind(_credits))
 	_quit.pressed.connect(_on_quit)
@@ -89,8 +90,7 @@ func _coming_soon(b: TextureButton) -> void:
 	_toast_tween.tween_callback(_toast.hide)
 
 
-## Fundido a negro y arranca la historia. Al terminar vuelve al menú
-## (todavía no hay gameplay).
+## Fundido a negro y arranca la historia; después viene el caso 1.
 func _on_play() -> void:
 	if _leaving:
 		return
@@ -104,7 +104,24 @@ func _on_play() -> void:
 		var tw := create_tween()
 		tw.tween_property(_fade, "color:a", 1.0, 1.0).from(0.0)
 		await tw.finished
-	Flow.play_level(FIRST_SCENE, FIRST_CASE)
+	Flow.play_level(FIRST_SCENE, FIRST_CASE, FIRST_OUTRO)
+
+
+## Vuelve a la investigación guardada.
+func _on_continue() -> void:
+	if _leaving or _continue.disabled:
+		return
+	_leaving = true
+	_blip()
+	if _hat:
+		_hat.tap()
+	Music.stop(1.0)
+	if _fade:
+		_fade.show()
+		var tw := create_tween()
+		tw.tween_property(_fade, "color:a", 1.0, 1.0).from(0.0)
+		await tw.finished
+	Flow.continue_game()
 
 
 func _on_quit() -> void:

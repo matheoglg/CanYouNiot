@@ -12,7 +12,10 @@ var cutscene_script := ""
 var after_cutscene := MAIN_MENU
 ## Caso que carga la pantalla de investigación y a dónde ir al resolverlo.
 var case_path := ""
-var after_case := MAIN_MENU
+## Guion que se reproduce al resolver el caso (vacío = volver al menú).
+var case_outro := ""
+## Estado guardado de una investigación a medias (lo llena "Continuar").
+var resume: Dictionary = {}
 
 
 func play_cutscene(script_path: String, then_scene := MAIN_MENU) -> void:
@@ -21,8 +24,32 @@ func play_cutscene(script_path: String, then_scene := MAIN_MENU) -> void:
 	get_tree().change_scene_to_file(CUTSCENE)
 
 
-## Escena de historia y, al terminarla, el caso indicado.
-func play_level(script_path: String, case_file: String, then_scene := MAIN_MENU) -> void:
+## Escena de historia y, al terminarla, el caso indicado. outro_script se
+## reproduce cuando el caso se resuelve; luego se vuelve al menú.
+func play_level(script_path: String, case_file: String, outro_script := "") -> void:
 	case_path = case_file
-	after_case = then_scene
+	case_outro = outro_script
+	resume = {}
 	play_cutscene(script_path, INVESTIGATION)
+
+
+## "Continuar": vuelve a la investigación guardada, tal como quedó.
+func continue_game() -> void:
+	var data := SaveSystem.load_save()
+	if data.is_empty():
+		get_tree().change_scene_to_file(MAIN_MENU)
+		return
+	case_path = data.get("case", "")
+	case_outro = data.get("outro", "")
+	resume = data
+	get_tree().change_scene_to_file(INVESTIGATION)
+
+
+## Caso resuelto: escena final (si hay) y de vuelta al menú.
+func finish_case() -> void:
+	resume = {}
+	SaveSystem.clear()
+	if case_outro != "":
+		play_cutscene(case_outro, MAIN_MENU)
+	else:
+		get_tree().change_scene_to_file(MAIN_MENU)
