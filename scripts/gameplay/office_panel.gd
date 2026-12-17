@@ -50,7 +50,6 @@ var _sign_t := 0.0
 
 
 func _ready() -> void:
-	clip_contents = true
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
 	_place(_mia, layout.mia, 12)
 	_keyboard = layout.mia.keyboard
