@@ -1,8 +1,11 @@
 extends Control
-## Barra superior: configuración (sin menú todavía), silenciar música,
+## Barra superior: rueda de configuración (abre su menú), silenciar música,
 ## número y nombre del caso, y el estado bancario de Mía.
 
+signal settings_requested
+
 const MUSIC_BUS := "Music"
+const SFX_BLIP := preload("res://assets/audio/sfx/hover_blip.wav")
 
 var _gear: TextureButton
 var _sound: TextureButton
@@ -42,14 +45,16 @@ func setup(case_number: int, title: String, bank_status: String) -> void:
 			% [UI.RED.to_html(false), bank_status]
 
 
-## Todavía no hay menú de configuración: solo gira el engranaje.
 func _on_gear() -> void:
+	UI.play(self, SFX_BLIP)
+	settings_requested.emit()
 	var tw := create_tween()
 	tw.tween_property(_gear, "rotation", _gear.rotation + PI / 4, 0.25) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _on_sound() -> void:
+	UI.play(self, SFX_BLIP)
 	var bus := AudioServer.get_bus_index(MUSIC_BUS)
 	if bus >= 0:
 		AudioServer.set_bus_mute(bus, not AudioServer.is_bus_mute(bus))
@@ -60,3 +65,4 @@ func _update_sound_icon() -> void:
 	var bus := AudioServer.get_bus_index(MUSIC_BUS)
 	var muted := bus >= 0 and AudioServer.is_bus_mute(bus)
 	_sound.texture_normal = UI.tex("sound_off" if muted else "sound_on")
+	_sound.modulate = Color(1, 1, 1, 0.85) if muted else Color.WHITE
