@@ -1,8 +1,12 @@
 """Interfaz de la pantalla de investigación, a la resolución del juego.
 
 Genera en assets/sprites/gameplay/:
-  hud_frame.png        marco completo 640x360 (header, visor, timeline,
-                       mapa y oficina) con los interiores rellenos
+  hud_bg.png           fondo de la pantalla (640x360)
+  panel_<zona>.png     marco de cada zona (header, viewer, timeline, map,
+                       office) del tamaño exacto del panel; la escena los
+                       anima por separado al entrar al nivel
+  menu_panel.png       9-patch de menús y avisos (márgenes 4)
+  cursor_*.png         cursores (flecha, mano, mano haciendo clic)
   device.png           9-patch del dispositivo del visor (márgenes 6)
   button.png           9-patch del botón "Marcar como pista" (márgenes 6)
   button_hover.png / button_pressed.png / button_disabled.png
@@ -65,15 +69,23 @@ def panel(d, r, line=PANEL_LINE, inner=PANEL_LINE_DARK):
         d.line([x0 + 4, y1 - 3, x1 - 4, y1 - 3], fill=inner)
 
 
-def hud_frame():
+def hud_bg():
     img = Image.new("RGBA", (640, 360), BG)
-    d = ImageDraw.Draw(img)
     # fondo con un damero tenue para que no se vea plano
     px = img.load()
     for y in range(360):
         for x in range(640):
             if (x // 2 + y // 2) % 9 == 0 and (x + y) % 2 == 0:
                 px[x, y] = (16, 13, 32, 255)
+    return img
+
+
+PANELS = {"header": HEADER, "viewer": VIEWER, "timeline": TIMELINE, "map": MAP, "office": OFFICE}
+
+
+def hud_frame():
+    img = Image.new("RGBA", (640, 360), CLEAR)
+    d = ImageDraw.Draw(img)
 
     # header: dos placas con remaches para los botones + barra del título
     x0, y0, x1, y1 = HEADER
@@ -227,21 +239,43 @@ def notebook_icon():
 
 
 def badge():
-    img = Image.new("RGBA", (11, 11), CLEAR)
+    """Pastilla 9-patch 13x13 (márgenes 6): se estira para 2-3 cifras."""
+    img = Image.new("RGBA", (13, 13), CLEAR)
     d = ImageDraw.Draw(img)
-    d.ellipse([0, 0, 10, 10], fill=OUTLINE)
-    d.ellipse([1, 1, 9, 9], fill=CREAM)
-    d.ellipse([2, 2, 8, 8], fill=(24, 22, 40, 255))
+    d.ellipse([0, 0, 12, 12], fill=OUTLINE)
+    d.ellipse([1, 1, 11, 11], fill=CREAM)
+    d.ellipse([2, 2, 10, 10], fill=(168, 44, 64, 255))
     return img
 
 
+def cursors():
+    """Cursores dibujados en una rejilla de 48x48 dentro de imágenes de 1024."""
+    out = {}
+    imgs = {}
+    for key, name in (("arrow", "mouse_normal"), ("hand", "mouse_clic_idle"),
+                      ("hand_press", "mouse_clic_click")):
+        im = cv2.imread(str(REF / f"{name}.png"), cv2.IMREAD_UNCHANGED)
+        idx = ((np.arange(48) + 0.5) * 1024 / 48).astype(int)
+        n = im[idx][:, idx]
+        n[:, :, 3] = np.where(n[:, :, 3] > 128, 255, 0)
+        imgs[key] = n
+    # mismo recorte para las tres, así el punto caliente no se mueve
+    alpha = sum((v[:, :, 3] > 0).astype(int) for v in imgs.values())
+    ys, xs = np.nonzero(alpha)
+    for key, n in imgs.items():
+        crop = n[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        out[key] = Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGRA2RGBA))
+    return out
+
+
 def battery():
-    img = Image.new("RGBA", (16, 8), CLEAR)
+    """Pila con tres rayitas de carga y el borne de 1 px a la derecha."""
+    img = Image.new("RGBA", (13, 7), CLEAR)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, 13, 7], outline=CYAN)
-    d.rectangle([14, 2, 15, 5], fill=CYAN)
+    d.rectangle([0, 0, 11, 6], outline=CYAN)
+    d.rectangle([12, 2, 12, 4], fill=CYAN)
     for i in range(3):
-        d.rectangle([2 + i * 4, 2, 4 + i * 4, 5], fill=CYAN)
+        d.rectangle([2 + i * 3, 2, 3 + i * 3, 4], fill=CYAN)
     return img
 
 
@@ -282,7 +316,13 @@ ICONS = {
 
 
 def main():
-    save(hud_frame(), "hud_frame.png", OUT)
+    save(hud_bg(), "hud_bg.png", OUT)
+    frame = hud_frame()
+    for name, (x0, y0, x1, y1) in PANELS.items():
+        save(frame.crop((x0, y0, x1 + 1, y1 + 1)), f"panel_{name}.png", OUT)
+    save(nine(12, 12, (14, 16, 32, 255), LILAC_DARK, (40, 34, 66, 255), OUTLINE), "menu_panel.png", OUT)
+    for key, img in cursors().items():
+        save(img, f"cursor_{key}.png", OUT)
     save(device(), "device.png", OUT)
     save(button(PURPLE, PURPLE_DARK, (139, 92, 160, 255), PURPLE_DARK), "button.png", OUT)
     save(button((126, 78, 150, 255), PURPLE, LILAC_DARK, PURPLE_DARK, CYAN_LIGHT), "button_hover.png", OUT)
