@@ -2,6 +2,10 @@
 
 Genera:
   assets/audio/sfx/lamp_flicker.wav  - chispazo eléctrico de la farola
+  assets/audio/sfx/neon_off.wav      - pop tecnológico del letrero NIoT al apagarse
+  assets/audio/sfx/neon_on.wav       - el mismo pop, subiendo, al encenderse
+  assets/audio/sfx/neon_flicker.wav  - chisporroteo corto cuando el letrero falla
+  assets/audio/sfx/wrong_answer.wav  - bleep raro para una respuesta incorrecta
 
 Los demás sonidos (clic, blip, lluvia, sirena, música) son archivos reales
 en assets/audio/ y no se generan aquí.
@@ -51,8 +55,51 @@ def lamp_flicker():
     return (buzz * gate * 0.5 + crackle * 0.6) * env * 0.6
 
 
+def chirp(f0, f1, sec):
+    tt = t(sec)
+    f = f0 * (f1 / f0) ** (tt / sec)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR), tt
+
+
+def neon_pop(up):
+    """Clic seco + barrido de frecuencia + un zumbido que se corta."""
+    tone, tt = chirp(380, 1400, 0.16) if up else chirp(1500, 220, 0.2)
+    env = np.minimum(1, tt * 400) * np.exp(-tt * (22 if up else 16))
+    click = np.zeros_like(tt)
+    click[:60] = np.hanning(120)[60:] * rng.uniform(-1, 1, 60)
+    saw = 2 * ((tt * 120) % 1) - 1
+    buzz = lowpass(saw, 0.3) * np.exp(-tt * 30) * 0.35
+    return (np.sign(tone) * 0.25 + tone * 0.35) * env + click * 0.8 + buzz
+
+
+def neon_flicker():
+    tt = t(0.14)
+    saw = 2 * ((tt * 120) % 1) - 1
+    gate = np.repeat(rng.random(int(tt.size / 300) + 1) > 0.4, 300)[: tt.size]
+    crackle = (rng.random(tt.size) > 0.99) * rng.uniform(-1, 1, tt.size)
+    env = np.minimum(1, tt * 200) * np.exp(-tt * 18)
+    return (lowpass(saw, 0.3) * gate * 0.45 + crackle * 0.5) * env * 0.7
+
+
+def wrong_answer():
+    """Dos bleeps cuadrados que bajan y tiemblan, como un error de consola."""
+    out = []
+    for f0, sec in ((330, 0.11), (196, 0.2)):
+        tt = t(sec)
+        f = f0 * (1 + 0.04 * np.sin(2 * np.pi * 38 * tt)) * (1 - 0.15 * tt / sec)
+        sq = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR))
+        env = np.minimum(1, tt * 300) * np.minimum(1, (sec - tt) * 60)
+        out += [lowpass(sq, 0.35) * env * 0.35, np.zeros(int(SR * 0.03))]
+    return np.concatenate(out)
+
+
 def main():
-    write_wav(ROOT / "assets/audio/sfx/lamp_flicker.wav", lamp_flicker())
+    sfx = ROOT / "assets/audio/sfx"
+    write_wav(sfx / "lamp_flicker.wav", lamp_flicker())
+    write_wav(sfx / "neon_off.wav", neon_pop(False))
+    write_wav(sfx / "neon_on.wav", neon_pop(True))
+    write_wav(sfx / "neon_flicker.wav", neon_flicker())
+    write_wav(sfx / "wrong_answer.wav", wrong_answer())
 
 
 if __name__ == "__main__":
