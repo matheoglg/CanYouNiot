@@ -11,6 +11,13 @@ const PLAN_ORIGIN := Vector2(3, 15)
 const FLOOR := Color8(16, 20, 38)
 const WALL := Color8(74, 88, 134)
 const ROOM_NAME := Color8(78, 86, 134)
+const DOOR := Color8(150, 112, 84)
+const DOOR_MAIN := Color8(190, 140, 100)
+const DOOR_SWING := Color8(70, 66, 92)
+const GLASS := Color8(110, 190, 220)
+const FURN := Color8(40, 46, 76)
+const FURN_LIGHT := Color8(58, 66, 104)
+const FURN_DARK := Color8(28, 32, 56)
 const ORB := preload("res://assets/sprites/gameplay/orbs.png")
 
 var _map: Dictionary = {}
@@ -90,24 +97,98 @@ func _draw() -> void:
 		return
 	var o := PLAN_ORIGIN
 	for r: Dictionary in _map.cuartos:
-		var rect := Rect2(o + Vector2(r.rect[0], r.rect[1]), Vector2(r.rect[2], r.rect[3]))
-		draw_rect(rect, FLOOR)
+		draw_rect(_rect(r.rect), FLOOR)
+	for m: Dictionary in _map.get("muebles", []):
+		_draw_furniture(m)
 	for r: Dictionary in _map.cuartos:
-		var rect := Rect2(o + Vector2(r.rect[0], r.rect[1]), Vector2(r.rect[2], r.rect[3]))
-		_wall_rect(rect)
-		draw_string(UI.FONT, rect.position + Vector2(3, 9), r.nombre,
+		_wall_rect(_rect(r.rect))
+	for w: Dictionary in _map.get("ventanas", []):
+		_draw_window(w)
+	for d: Dictionary in _map.get("puertas", []):
+		_draw_door(d)
+	for r: Dictionary in _map.cuartos:
+		draw_string(UI.FONT, o + Vector2(r.rect[0], r.rect[1]) + Vector2(3, 9), r.nombre,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ROOM_NAME)
-	# puertas: huecos en la pared con dos marcos
-	for d: Array in _map.puertas:
-		var p: Vector2 = o + Vector2(d[0], d[1])
-		if d[3] == 0:   # hueco horizontal
-			draw_rect(Rect2(p + Vector2(1, 0), Vector2(d[2] - 1, 1)), FLOOR)
-			draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), WALL)
-			draw_rect(Rect2(p + Vector2(d[2], -1), Vector2(1, 3)), WALL)
-		else:           # hueco vertical
-			draw_rect(Rect2(p + Vector2(0, 1), Vector2(1, d[3] - 1)), FLOOR)
-			draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), WALL)
-			draw_rect(Rect2(p + Vector2(-1, d[3]), Vector2(3, 1)), WALL)
+
+
+func _rect(a: Array) -> Rect2:
+	return Rect2(PLAN_ORIGIN + Vector2(a[0], a[1]), Vector2(a[2], a[3]))
+
+
+## Hueco en la pared con su hoja abierta a 90° (o un arco sin hoja).
+## La gatera es una puertita en cian; la principal lleva el marco más grueso.
+func _draw_door(d: Dictionary) -> void:
+	var p: Vector2 = PLAN_ORIGIN + Vector2(d.x, d.y)
+	var n: int = d.largo
+	var horizontal: bool = d.eje == "h"
+	var along := Vector2(1, 0) if horizontal else Vector2(0, 1)
+	var across := Vector2(0, 1) if horizontal else Vector2(1, 0)
+	var dir: int = d.get("abre", 1)
+	# hueco
+	for i in range(1, n):
+		draw_rect(Rect2(p + along * i, Vector2.ONE), FLOOR)
+	var jamb := DOOR_MAIN if d.get("principal", false) else WALL
+	for k in [-1, 0, 1]:
+		draw_rect(Rect2(p + across * k, Vector2.ONE), jamb)
+		draw_rect(Rect2(p + along * n + across * k, Vector2.ONE), jamb)
+	if d.get("arco", false):
+		return
+	if d.get("gatera", false):
+		for i in range(1, n):
+			draw_rect(Rect2(p + along * i, Vector2.ONE), UI.CYAN)
+		return
+	# hoja: línea desde la bisagra hacia el cuarto y un arco punteado
+	var leaf := n - 1
+	for i in range(1, leaf + 1):
+		draw_rect(Rect2(p + across * (i * dir), Vector2.ONE), DOOR)
+	for i in range(0, 8):
+		var t := (i + 0.5) / 8.0 * PI / 2
+		var q := p + (along * cos(t) + across * dir * sin(t)) * leaf
+		if i % 2 == 0:
+			draw_rect(Rect2(q.round(), Vector2.ONE), DOOR_SWING)
+
+
+## Ventana: tramo de pared doble con vidrio celeste.
+func _draw_window(w: Dictionary) -> void:
+	var p: Vector2 = PLAN_ORIGIN + Vector2(w.x, w.y)
+	if w.eje == "h":
+		draw_rect(Rect2(p + Vector2(0, -1), Vector2(w.largo + 1, 3)), WALL)
+		draw_rect(Rect2(p + Vector2(1, 0), Vector2(w.largo - 1, 1)), GLASS)
+	else:
+		draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, w.largo + 1)), WALL)
+		draw_rect(Rect2(p + Vector2(0, 1), Vector2(1, w.largo - 1)), GLASS)
+
+
+func _draw_furniture(m: Dictionary) -> void:
+	var r := _rect(m.rect)
+	match m.tipo:
+		"cama":
+			draw_rect(r, FURN)
+			draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 4)), FURN_LIGHT)
+			draw_rect(Rect2(r.position + Vector2(0, 6), Vector2(r.size.x, r.size.y - 6)), FURN_DARK)
+		"sofa":
+			draw_rect(r, FURN)
+			draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, r.size.y - 2)), FURN_DARK)
+		"lavadora":
+			draw_rect(r, FURN_LIGHT)
+			draw_circle(r.get_center(), r.size.x * 0.3, FURN_DARK)
+		"inodoro":
+			draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), FURN_LIGHT)
+			draw_circle(r.get_center() + Vector2(0, 1), r.size.x * 0.45, FURN_LIGHT)
+		"ducha":
+			draw_rect(r, FURN_DARK)
+			for i in range(0, int(r.size.x + r.size.y), 3):
+				var a := r.position + Vector2(mini(i, int(r.size.x)), maxi(0, i - int(r.size.x)))
+				var b := r.position + Vector2(maxi(0, i - int(r.size.y)), mini(i, int(r.size.y)))
+				draw_line(a, b, FURN, 1.0)
+		"tv":
+			draw_rect(r, Color8(20, 24, 44))
+			draw_rect(Rect2(r.position + Vector2(1, r.size.y - 1), Vector2(r.size.x - 2, 1)), GLASS)
+		"tapete":
+			draw_rect(r, Color8(44, 30, 60))
+		_:
+			draw_rect(r, FURN)
+			draw_rect(Rect2(r.position + Vector2(1, 1), r.size - Vector2(2, 2)), FURN_DARK)
 
 
 func _wall_rect(r: Rect2) -> void:
