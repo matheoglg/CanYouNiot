@@ -1,36 +1,51 @@
 extends CanvasLayer
-## Libreta grande: pistas a la izquierda (con páginas), preguntas a la
-## derecha que se responden solas con las pistas, y "Concluir caso" que se
-## activa cuando todas tienen respuesta.
+## Libreta grande. Izquierda: pistas marcadas (con páginas). Derecha: las
+## preguntas del caso, una a la vez. Sus opciones solo aparecen al marcar las
+## pistas que las respaldan; la correcta se pone verde (las demás grises) y
+## pasa a la siguiente, una incorrecta se pone roja. "Concluir caso" se
+## activa cuando todas están respondidas.
 
 signal conclude_requested
 signal closed
+signal progress_changed
 
 const BOOK_CENTER := Vector2(320, 180)
-## Desplazamiento del sprite para que la libreta abierta quede centrada.
-const BOOK_OFFSET := Vector2(-2, -66)
+## Esquina del cuadro respecto al centro de la libreta abierta.
+const FRAME_ORIGIN := Vector2(-208, -238)
 const OPEN_FRAMES := [0, 1, 2, 3]
 const SPREAD := 4
 const FLIP_FRAMES := [5, 6, 7]
 const FRAME_TIME := 0.07
-## Renglones disponibles para pistas en la página izquierda.
-const PAGE_LINES := 14
-const CLUE_WRAP := 172
-const LINE := 17
 
-const LEFT_X := 118
-const RIGHT_X := 346
-const TOP_Y := 30
+## Renglones de la libreta (en pantalla): el primero y el paso entre ellos.
+const FIRST_LINE := 67.0
+const LINE := 13.33
+const LEFT_X := 166
+const LEFT_W := 124
+const RIGHT_X := 344
+const RIGHT_W := 134
+const PAGE_LINES := 14
+const RIGHT_LINES := 15
+## Tiempo que la pregunta recién respondida se queda con sus opciones.
+const SHOW_ANSWER := 1.3
+
+const SFX_PAGE := preload("res://assets/audio/sfx/book_paging.wav")
+const SFX_RIGHT := preload("res://assets/audio/sfx/respuesta_correcta.wav")
+const SFX_WRONG := preload("res://assets/audio/sfx/wrong_answer.wav")
 
 var _case: CaseData
 var _clues: Array = []
 var _found: Dictionary = {}
+## Por pregunta: {"done": bool, "wrong": [índices de opciones fallidas]}
+var _answers: Array = []
+var _just_answered := -1
 var _page := 0
-var _layout: Array = []      # páginas: listas de índices de pistas
+var _layout: Array = []
 var _busy := false
 var _is_open := false
 
 var _dim: ColorRect
+var _holder: Node2D
 var _book: Sprite2D
 var _content: Control
 var _left: Control
@@ -53,12 +68,15 @@ func _ready() -> void:
 			close())
 	add_child(_dim)
 
+	_holder = Node2D.new()
+	_holder.position = BOOK_CENTER
+	add_child(_holder)
 	_book = Sprite2D.new()
 	_book.texture = UI.tex("notebook_big")
 	_book.hframes = 8
-	_book.position = BOOK_CENTER
-	_book.offset = BOOK_OFFSET
-	add_child(_book)
+	_book.centered = false
+	_book.position = FRAME_ORIGIN
+	_holder.add_child(_book)
 
 	_content = Control.new()
 	_content.size = Vector2(640, 360)
@@ -71,24 +89,24 @@ func _ready() -> void:
 	_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(_right)
 
-	_content.add_child(_ink("PISTAS", UI.INK_RED, Vector2(LEFT_X, TOP_Y)))
-	_content.add_child(_ink("PREGUNTAS", UI.INK_RED, Vector2(RIGHT_X, TOP_Y)))
+	_content.add_child(_ink("PISTAS", UI.INK_RED, Vector2(LEFT_X, _line_y(-1))))
+	_content.add_child(_ink("PREGUNTAS", UI.INK_RED, Vector2(RIGHT_X, _line_y(-1))))
 
 	_prev = UI.arrow("left")
-	_prev.position = Vector2(LEFT_X, 310)
+	_prev.position = Vector2(LEFT_X, 266)
 	_prev.pressed.connect(_flip.bind(-1))
 	_content.add_child(_prev)
 	_next = UI.arrow("right")
-	_next.position = Vector2(282, 310)
+	_next.position = Vector2(LEFT_X + LEFT_W - 9, 266)
 	_next.pressed.connect(_flip.bind(1))
 	_content.add_child(_next)
-	_page_label = _ink("", UI.INK, Vector2(LEFT_X, 308))
-	_page_label.size = Vector2(173, 13)
+	_page_label = _ink("", UI.INK, Vector2(LEFT_X, 268))
+	_page_label.size = Vector2(LEFT_W, 9)
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(_page_label)
 
-	_conclude = UI.patch_button("CONCLUIR CASO", "conclude", Vector2(96, 16))
-	_conclude.position = Vector2(458, 306)
+	_conclude = UI.patch_button("CONCLUIR CASO", "conclude", Vector2(90, 16))
+	_conclude.position = Vector2(RIGHT_X + RIGHT_W - 86, 264)
 	_conclude.pressed.connect(func(): conclude_requested.emit())
 	_content.add_child(_conclude)
 	_conclude.reset_size()
@@ -96,7 +114,7 @@ func _ready() -> void:
 	_close = TextureButton.new()
 	_close.texture_normal = UI.tex("close")
 	_close.texture_hover = UI.tex("close_hover")
-	_close.position = Vector2(572, 6)
+	_close.position = Vector2(516, 41)
 	_close.focus_mode = Control.FOCUS_NONE
 	_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_close.pressed.connect(close)
@@ -106,15 +124,29 @@ func _ready() -> void:
 
 func setup(case_data: CaseData) -> void:
 	_case = case_data
+	_answers = []
+	for q in _case.questions:
+		_answers.append({"done": false, "wrong": []})
 
 
 func set_clues(clues: Array, found: Dictionary) -> void:
 	_clues = clues
 	_found = found
 	_paginate()
-	if _is_open:
+	if _is_open and not _busy:
 		_page = clampi(_page, 0, _pages() - 1)
 		_fill()
+
+
+## Estado de las preguntas, para guardar y continuar la partida.
+func get_answers() -> Array:
+	return _answers.duplicate(true)
+
+
+func set_answers(answers: Array) -> void:
+	for i in mini(answers.size(), _answers.size()):
+		_answers[i] = {"done": bool(answers[i].get("done", false)),
+				"wrong": Array(answers[i].get("wrong", []))}
 
 
 func is_open() -> bool:
@@ -122,10 +154,10 @@ func is_open() -> bool:
 
 
 func all_answered() -> bool:
-	for q: Dictionary in _case.questions:
-		if not CaseData.is_answered(q, _found):
+	for a: Dictionary in _answers:
+		if not a.done:
 			return false
-	return not _case.questions.is_empty()
+	return not _answers.is_empty()
 
 
 func open() -> void:
@@ -134,25 +166,26 @@ func open() -> void:
 	_busy = true
 	_is_open = true
 	visible = true
+	UI.play(self, SFX_PAGE, -4.0)
 	_page = maxi(0, _pages() - 1)   # abre en la página de la última pista
 	_fill()
 	_content.visible = false
 	_book.frame = OPEN_FRAMES[0]
-	_book.scale = Vector2(0.62, 0.62)
+	_holder.scale = Vector2(0.8, 0.8)
 	_book.modulate.a = 0.0
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_dim, "color:a", 0.7, 0.25)
 	tw.tween_property(_book, "modulate:a", 1.0, 0.12)
-	tw.tween_property(_book, "scale", Vector2(0.7, 0.7), 0.12)
+	tw.tween_property(_holder, "scale", Vector2(0.85, 0.85), 0.12)
 	await tw.finished
 	var grow := create_tween()
-	grow.tween_property(_book, "scale", Vector2.ONE, FRAME_TIME * 4) \
+	grow.tween_property(_holder, "scale", Vector2.ONE, FRAME_TIME * 4) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	for f in OPEN_FRAMES:
 		_book.frame = f
 		await get_tree().create_timer(FRAME_TIME).timeout
 	_book.frame = SPREAD
-	_book.scale = Vector2.ONE
+	_holder.scale = Vector2.ONE
 	_content.visible = true
 	_busy = false
 
@@ -163,7 +196,7 @@ func close() -> void:
 	_busy = true
 	_content.visible = false
 	var shrink := create_tween()
-	shrink.tween_property(_book, "scale", Vector2(0.7, 0.7), FRAME_TIME * 4) \
+	shrink.tween_property(_holder, "scale", Vector2(0.85, 0.85), FRAME_TIME * 4) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	for i in range(OPEN_FRAMES.size() - 1, -1, -1):
 		_book.frame = OPEN_FRAMES[i]
@@ -171,12 +204,17 @@ func close() -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_dim, "color:a", 0.0, 0.2)
 	tw.tween_property(_book, "modulate:a", 0.0, 0.15)
-	tw.tween_property(_book, "scale", Vector2(0.6, 0.6), 0.15)
+	tw.tween_property(_holder, "scale", Vector2(0.75, 0.75), 0.15)
 	await tw.finished
 	visible = false
 	_is_open = false
 	_busy = false
+	_just_answered = -1
 	closed.emit()
+
+
+func _line_y(i: float) -> int:
+	return roundi(FIRST_LINE + i * LINE)
 
 
 func _pages() -> int:
@@ -189,7 +227,7 @@ func _paginate() -> void:
 	var page: Array = []
 	var used := 0
 	for i in _clues.size():
-		var n := 1 + _text_lines(_clues[i].texto, CLUE_WRAP - 6)
+		var n := 1 + _text_lines(_clues[i].texto, LEFT_W - 6)
 		if used + n > PAGE_LINES and not page.is_empty():
 			_layout.append(page)
 			page = []
@@ -205,8 +243,9 @@ func _flip(dir: int) -> void:
 	if p == _page or _busy:
 		return
 	_busy = true
+	UI.play(self, SFX_PAGE, -6.0)
 	_left.visible = false
-	var frames: Array = FLIP_FRAMES if dir > 0 else FLIP_FRAMES.duplicate()
+	var frames: Array = FLIP_FRAMES.duplicate()
 	if dir < 0:
 		frames.reverse()
 	for f in frames:
@@ -220,50 +259,122 @@ func _flip(dir: int) -> void:
 
 
 func _fill() -> void:
+	_fill_left()
+	_fill_right()
+
+
+func _fill_left() -> void:
 	for c in _left.get_children():
 		c.queue_free()
-	for c in _right.get_children():
-		c.queue_free()
-	# izquierda: pistas de esta página (hora y sensor, y debajo el registro)
 	if _clues.is_empty():
-		var empty := _ink("Todavía no marcas ninguna pista.", UI.INK_FADED,
-				Vector2(LEFT_X, TOP_Y + LINE * 2))
-		_left.add_child(empty)
-	var ly := TOP_Y + LINE * 2
+		_left.add_child(_ink("Todavía no marcas ninguna pista.", UI.INK_FADED,
+				Vector2(LEFT_X, _line_y(0)), LEFT_W))
+	var line := 0
 	var indices: Array = _layout[_page] if _page < _layout.size() else []
 	for i: int in indices:
 		var c: Dictionary = _clues[i]
 		_left.add_child(_ink("%s %s · %s" % [c.fecha, c.hora, c.nombre], UI.INK_BLUE,
-				Vector2(LEFT_X, ly)))
-		ly += LINE
-		var body := _ink(c.texto, UI.INK, Vector2(LEFT_X + 6, ly), CLUE_WRAP - 6)
+				Vector2(LEFT_X, _line_y(line))))
+		line += 1
+		var body := _ink(c.texto, UI.INK, Vector2(LEFT_X + 6, _line_y(line)), LEFT_W - 6)
 		_left.add_child(body)
-		ly += LINE * _lines(body)
+		line += _text_lines(c.texto, LEFT_W - 6)
 	_page_label.text = "%d/%d" % [_page + 1, _pages()]
 	_prev.visible = _page > 0
 	_next.visible = _page < _pages() - 1
 
-	# derecha: preguntas con su respuesta (o ??? mientras falten pistas)
-	var y := TOP_Y + LINE * 2
-	var n := 1
-	for q: Dictionary in _case.questions:
-		var ql := _ink("%d. %s" % [n, q.texto], UI.INK, Vector2(RIGHT_X, y), 208)
-		_right.add_child(ql)
-		y += LINE * _lines(ql)
-		var answered := CaseData.is_answered(q, _found)
-		var al := _ink(q.respuesta if answered else "???",
-				UI.INK_BLUE if answered else UI.INK_FADED, Vector2(RIGHT_X + 6, y), 202)
-		_right.add_child(al)
-		y += LINE * _lines(al)
-		n += 1
+
+func _fill_right() -> void:
+	for c in _right.get_children():
+		c.queue_free()
+	var line := 0
+	for qi in _case.questions.size():
+		var q: Dictionary = _case.questions[qi]
+		var a: Dictionary = _answers[qi]
+		if not a.done and qi > _current_question():
+			break
+		var qtext := "%d. %s" % [qi + 1, q.texto]
+		_right.add_child(_ink(qtext, UI.INK, Vector2(RIGHT_X, _line_y(line)), RIGHT_W))
+		line += _text_lines(qtext, RIGHT_W)
+		var opts: Array = q.get("opciones", [])
+		var right := CaseData.correct_option(q)
+		if a.done and qi != _just_answered:
+			# respondida: solo queda la correcta, en verde
+			var t: String = "> " + opts[right].texto
+			_right.add_child(_ink(t, UI.INK_GREEN, Vector2(RIGHT_X + 4, _line_y(line)),
+					RIGHT_W - 4))
+			line += _text_lines(t, RIGHT_W - 4)
+			continue
+		var shown: Array = range(opts.size()) if a.done else \
+				CaseData.unlocked_options(q, _found)
+		if shown.is_empty():
+			var hint := "(Marca pistas que respondan esto)"
+			_right.add_child(_ink(hint, UI.INK_FADED, Vector2(RIGHT_X + 4, _line_y(line)),
+					RIGHT_W - 4))
+			line += _text_lines(hint, RIGHT_W - 4)
+		for oi: int in shown:
+			var t: String = "- " + opts[oi].texto
+			var color := UI.INK
+			if a.done:
+				color = UI.INK_GREEN if oi == right else UI.INK_GRAY
+			elif a.wrong.has(oi):
+				color = UI.INK_RED
+			var l := _ink(t, color, Vector2(RIGHT_X + 4, _line_y(line)), RIGHT_W - 4)
+			if not a.done and not a.wrong.has(oi):
+				_make_option(l, qi, oi)
+			_right.add_child(l)
+			line += _text_lines(t, RIGHT_W - 4)
+		line += 0
 	_conclude.disabled = not all_answered()
 	_conclude.mouse_default_cursor_shape = Control.CURSOR_ARROW if _conclude.disabled \
 			else Control.CURSOR_POINTING_HAND
 
 
+func _current_question() -> int:
+	for i in _answers.size():
+		if not _answers[i].done:
+			return i
+	return _answers.size()
+
+
+func _make_option(l: Label, qi: int, oi: int) -> void:
+	l.mouse_filter = Control.MOUSE_FILTER_STOP
+	l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	l.mouse_entered.connect(func(): l.add_theme_color_override("font_color", UI.INK_BLUE))
+	l.mouse_exited.connect(func(): l.add_theme_color_override("font_color", UI.INK))
+	l.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_choose(qi, oi))
+
+
+func _choose(qi: int, oi: int) -> void:
+	if _busy or _answers[qi].done:
+		return
+	var q: Dictionary = _case.questions[qi]
+	if oi == CaseData.correct_option(q):
+		_answers[qi].done = true
+		_just_answered = qi
+		UI.play(self, SFX_RIGHT, -3.0)
+		_fill_right()
+		progress_changed.emit()
+		# la respuesta se queda un momento con las demás en gris y luego
+		# aparece la siguiente pregunta
+		await get_tree().create_timer(SHOW_ANSWER).timeout
+		if _just_answered == qi:
+			_just_answered = -1
+			if _is_open:
+				_fill_right()
+	else:
+		if not _answers[qi].wrong.has(oi):
+			_answers[qi].wrong.append(oi)
+		UI.play(self, SFX_WRONG, -6.0)
+		_fill_right()
+		progress_changed.emit()
+
+
 func _ink(text: String, color: Color, pos: Vector2, wrap := 0) -> Label:
-	var l := UI.label(text, color, pos)
-	l.add_theme_constant_override("line_spacing", LINE - 13)
+	var l := UI.small_label(text, color, pos)
+	l.add_theme_constant_override("line_spacing", roundi(LINE) - 9)
 	if wrap > 0:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.set_meta("wrap", wrap)
@@ -272,16 +383,9 @@ func _ink(text: String, color: Color, pos: Vector2, wrap := 0) -> Label:
 	return l
 
 
-## Líneas que ocupa un texto con autowrap (antes de que el Label se dibuje).
-func _lines(l: Label) -> int:
-	if not l.has_meta("wrap"):
-		return 1
-	return _text_lines(l.text, l.get_meta("wrap"))
-
-
 func _text_lines(text: String, width: float) -> int:
 	var para := TextParagraph.new()
-	para.add_string(text, UI.FONT, 16)
+	para.add_string(text, UI.SMALL, UI.SMALL_SIZE)
 	para.width = width
 	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND \
 			| TextServer.BREAK_ADAPTIVE
