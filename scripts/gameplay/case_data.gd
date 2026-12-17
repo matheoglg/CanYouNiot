@@ -36,26 +36,34 @@ func make_clue(sensor_id: String, index: int) -> Dictionary:
 		"key": "%s:%d" % [sensor_id, index],
 		"sensor": sensor_id,
 		"index": index,
+		"id": e.get("id", ""),
 		"nombre": s.nombre,
 		"tipo": s.tipo,
 		"icono": s.icono,
 		"fecha": e.fecha,
 		"hora": e.hora,
 		"texto": e.texto,
-		"pista": e.get("pista", ""),
+		"detalle": e.get("detalle", ""),
 		"orden": UI.sort_key(e.fecha, e.hora) + "|%s:%02d" % [sensor_id, index],
 	}
 
 
-## Una pregunta queda respondida cuando cada requisito tiene al menos una
-## de sus pistas marcadas ("a|b" = cualquiera de las dos sirve).
-static func is_answered(question: Dictionary, found: Dictionary) -> bool:
-	for req: String in question.pistas:
-		var ok := false
-		for alt in req.split("|"):
-			if found.has(alt):
-				ok = true
+## Opciones de una pregunta que ya se pueden elegir: solo aparecen cuando
+## alguna de sus pistas está marcada (found: id de evento -> true).
+static func unlocked_options(question: Dictionary, found: Dictionary) -> Array:
+	var out := []
+	var opts: Array = question.get("opciones", [])
+	for i in opts.size():
+		for id: String in opts[i].get("pistas", []):
+			if found.has(id):
+				out.append(i)
 				break
-		if not ok:
-			return false
-	return true
+	return out
+
+
+static func correct_option(question: Dictionary) -> int:
+	var opts: Array = question.get("opciones", [])
+	for i in opts.size():
+		if opts[i].get("correcta", false):
+			return i
+	return -1

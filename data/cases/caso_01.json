@@ -16,9 +16,35 @@
 			{"id": "entrada", "nombre": "ENTRADA", "rect": [129, 62, 46, 41]}
 		],
 		"puertas": [
-			[18, 40, 10, 0], [70, 40, 12, 0], [140, 40, 10, 0],
-			[12, 62, 10, 0], [70, 62, 14, 0], [129, 80, 0, 10],
-			[175, 78, 0, 12], [0, 22, 0, 8]
+			{"x": 18, "y": 40, "largo": 9, "eje": "h", "abre": -1},
+			{"x": 70, "y": 40, "largo": 10, "eje": "h", "abre": -1},
+			{"x": 140, "y": 40, "largo": 9, "eje": "h", "abre": -1},
+			{"x": 14, "y": 62, "largo": 9, "eje": "h", "abre": 1},
+			{"x": 72, "y": 62, "largo": 12, "eje": "h", "abre": 1, "arco": true},
+			{"x": 129, "y": 80, "largo": 10, "eje": "v", "abre": -1},
+			{"x": 175, "y": 78, "largo": 12, "eje": "v", "abre": -1, "principal": true},
+			{"x": 0, "y": 23, "largo": 6, "eje": "v", "abre": 1, "gatera": true}
+		],
+		"ventanas": [
+			{"x": 88, "y": 0, "largo": 18, "eje": "h"},
+			{"x": 125, "y": 0, "largo": 18, "eje": "h"},
+			{"x": 175, "y": 10, "largo": 18, "eje": "v"},
+			{"x": 0, "y": 6, "largo": 10, "eje": "v"},
+			{"x": 0, "y": 72, "largo": 12, "eje": "v"},
+			{"x": 60, "y": 103, "largo": 40, "eje": "h"}
+		],
+		"muebles": [
+			{"tipo": "lavadora", "rect": [30, 25, 12, 12]},
+			{"tipo": "meson", "rect": [111, 11, 6, 28]},
+			{"tipo": "mesa", "rect": [70, 27, 14, 9]},
+			{"tipo": "cama", "rect": [149, 12, 23, 17]},
+			{"tipo": "velador", "rect": [140, 12, 7, 6]},
+			{"tipo": "inodoro", "rect": [4, 92, 6, 8]},
+			{"tipo": "ducha", "rect": [26, 85, 13, 17]},
+			{"tipo": "sofa", "rect": [48, 92, 32, 9]},
+			{"tipo": "mesa", "rect": [56, 79, 16, 7]},
+			{"tipo": "tv", "rect": [96, 64, 22, 3]},
+			{"tipo": "tapete", "rect": [138, 95, 22, 6]}
 		]
 	},
 	"sensores": [
@@ -29,16 +55,16 @@
 			"nombre": "NEVERA",
 			"icono": "nevera",
 			"cuarto": "cocina",
-			"pos": [58, 15],
+			"pos": [56, 14],
 			"eventos": [
-				{"fecha": "05/04", "hora": "19:02", "texto": "ABIERTA (24s)"},
-				{"fecha": "05/04", "hora": "21:15", "texto": "ABIERTA (8s)"},
-				{"fecha": "05/04", "hora": "23:20", "texto": "ABIERTA (11s)"},
-				{"fecha": "06/04", "hora": "02:46", "texto": "APERTURA ASISTIDA (BOTÓN)", "pista": "c_nevera"},
-				{"fecha": "06/04", "hora": "02:46", "texto": "CERRADA TRAS 41s"},
-				{"fecha": "06/04", "hora": "02:47", "texto": "TEMP. INTERNA: 4°C A 7°C"},
-				{"fecha": "06/04", "hora": "06:32", "texto": "ABIERTA (19s)"},
-				{"fecha": "06/04", "hora": "07:10", "texto": "ABIERTA (6s)"}
+				{"fecha": "05/04", "hora": "19:02", "texto": "ABIERTA (24s)", "detalle": "Don Cristian saca algo para la cena."},
+				{"fecha": "05/04", "hora": "21:15", "texto": "ABIERTA (8s)", "detalle": "Una apertura rápida, quizá por agua."},
+				{"id": "nev_2320", "fecha": "05/04", "hora": "23:20", "texto": "ABIERTA (11s)", "detalle": "Última apertura antes de dormir. La comida seguía ahí."},
+				{"id": "nev_0246", "fecha": "06/04", "hora": "02:46", "texto": "APERTURA ASISTIDA (BOTÓN)", "detalle": "Alguien presionó el botón de apertura asistida en plena madrugada."},
+				{"fecha": "06/04", "hora": "02:46", "texto": "CERRADA TRAS 41s", "detalle": "La puerta se cerró sola después de 41 segundos."},
+				{"id": "nev_temp", "fecha": "06/04", "hora": "02:47", "texto": "TEMP. INTERNA: 4°C A 7°C", "detalle": "La temperatura subió porque la puerta estuvo abierta."},
+				{"id": "nev_0632", "fecha": "06/04", "hora": "06:32", "texto": "ABIERTA (19s)", "detalle": "Don Cristian abre la nevera y ya falta comida."},
+				{"fecha": "06/04", "hora": "07:10", "texto": "ABIERTA (6s)", "detalle": "Otra apertura corta en la mañana."}
 			]
 		},
 		{
@@ -48,15 +74,15 @@
 			"nombre": "COCINA",
 			"icono": "pir",
 			"cuarto": "cocina",
-			"pos": [90, 15],
+			"pos": [88, 14],
 			"eventos": [
-				{"fecha": "05/04", "hora": "22:00", "texto": "MODO ANTI-MASCOTAS ACTIVO"},
-				{"fecha": "05/04", "hora": "23:00", "texto": "23:00-00:00 · 1 DETECCIÓN"},
-				{"fecha": "06/04", "hora": "00:00", "texto": "00:00-01:00 · 0 DETECCIONES"},
-				{"fecha": "06/04", "hora": "01:00", "texto": "01:00-02:00 · 0 DETECCIONES"},
-				{"fecha": "06/04", "hora": "02:00", "texto": "02:00-03:00 · 0 DETECCIONES", "pista": "c_pir_cocina"},
-				{"fecha": "06/04", "hora": "03:00", "texto": "03:00-04:00 · 0 DETECCIONES"},
-				{"fecha": "06/04", "hora": "06:00", "texto": "06:00-07:00 · 2 DETECCIONES"}
+				{"fecha": "05/04", "hora": "22:00", "texto": "MODO ANTI-MASCOTAS ACTIVO", "detalle": "El sensor ignora cuerpos de menos de 25 kg."},
+				{"id": "coc_23", "fecha": "05/04", "hora": "23:00", "texto": "23:00-00:00 · 1 DETECCIÓN", "detalle": "Una persona en la cocina cerca de las 23:20."},
+				{"fecha": "06/04", "hora": "00:00", "texto": "00:00-01:00 · 0 DETECCIONES", "detalle": "Nadie en la cocina."},
+				{"fecha": "06/04", "hora": "01:00", "texto": "01:00-02:00 · 0 DETECCIONES", "detalle": "Nadie en la cocina."},
+				{"id": "coc_02", "fecha": "06/04", "hora": "02:00", "texto": "02:00-03:00 · 0 DETECCIONES", "detalle": "Ninguna persona en la cocina, justo cuando se abrió la nevera."},
+				{"fecha": "06/04", "hora": "03:00", "texto": "03:00-04:00 · 0 DETECCIONES", "detalle": "Nadie en la cocina."},
+				{"fecha": "06/04", "hora": "06:00", "texto": "06:00-07:00 · 2 DETECCIONES", "detalle": "Don Cristian prepara el desayuno."}
 			]
 		},
 		{
@@ -68,11 +94,11 @@
 			"cuarto": "pasillo",
 			"pos": [104, 42],
 			"eventos": [
-				{"fecha": "05/04", "hora": "23:18", "texto": "MOVIMIENTO"},
-				{"fecha": "05/04", "hora": "23:24", "texto": "MOVIMIENTO"},
-				{"fecha": "06/04", "hora": "02:41", "texto": "MOVIMIENTO (BAJA ALTURA)", "pista": "c_pir_pasillo"},
-				{"fecha": "06/04", "hora": "02:58", "texto": "MOVIMIENTO (BAJA ALTURA)", "pista": "c_pir_pasillo_2"},
-				{"fecha": "06/04", "hora": "06:30", "texto": "MOVIMIENTO"}
+				{"id": "pas_2318", "fecha": "05/04", "hora": "23:18", "texto": "MOVIMIENTO", "detalle": "Alguien va del dormitorio a la cocina."},
+				{"fecha": "05/04", "hora": "23:24", "texto": "MOVIMIENTO", "detalle": "Alguien vuelve al dormitorio."},
+				{"id": "pas_0241", "fecha": "06/04", "hora": "02:41", "texto": "MOVIMIENTO (BAJA ALTURA)", "detalle": "Algo pequeño cruza el pasillo, pegado al suelo."},
+				{"id": "pas_0258", "fecha": "06/04", "hora": "02:58", "texto": "MOVIMIENTO (BAJA ALTURA)", "detalle": "Algo pequeño cruza el pasillo de regreso."},
+				{"fecha": "06/04", "hora": "06:30", "texto": "MOVIMIENTO", "detalle": "Don Cristian se levanta."}
 			]
 		},
 		{
@@ -82,12 +108,12 @@
 			"nombre": "CHIP",
 			"icono": "gatera",
 			"cuarto": "lavanderia",
-			"pos": [6, 17],
+			"pos": [5, 15],
 			"eventos": [
-				{"fecha": "05/04", "hora": "20:00", "texto": "AUTOTEST OK"},
-				{"fecha": "06/04", "hora": "02:41", "texto": "ENTRADA · CHIP ...456789 (NO REG.)", "pista": "c_gatera"},
-				{"fecha": "06/04", "hora": "02:58", "texto": "SALIDA · CHIP ...456789 (NO REG.)", "pista": "c_gatera_2"},
-				{"fecha": "06/04", "hora": "06:00", "texto": "AUTOTEST OK"}
+				{"fecha": "05/04", "hora": "20:00", "texto": "AUTOTEST OK", "detalle": "La gatera revisa que su lector funcione."},
+				{"id": "gat_in", "fecha": "06/04", "hora": "02:41", "texto": "ENTRADA · CHIP ...456789 (NO REG.)", "detalle": "Entra un animal con un chip que no es de la casa."},
+				{"id": "gat_out", "fecha": "06/04", "hora": "02:58", "texto": "SALIDA · CHIP ...456789 (NO REG.)", "detalle": "El mismo chip sale por la gatera."},
+				{"fecha": "06/04", "hora": "06:00", "texto": "AUTOTEST OK", "detalle": "La gatera revisa que su lector funcione."}
 			]
 		},
 		{
@@ -97,36 +123,49 @@
 			"nombre": "PUERTA",
 			"icono": "cerradura",
 			"cuarto": "entrada",
-			"pos": [150, 76],
+			"pos": [150, 74],
 			"eventos": [
-				{"fecha": "05/04", "hora": "18:40", "texto": "ABIERTA CON CÓDIGO"},
-				{"fecha": "05/04", "hora": "18:41", "texto": "CERRADA"},
-				{"fecha": "05/04", "hora": "23:05", "texto": "BLOQUEO NOCTURNO ACTIVO", "pista": "c_puerta"},
-				{"fecha": "06/04", "hora": "07:30", "texto": "ABIERTA DESDE DENTRO"},
-				{"fecha": "06/04", "hora": "07:31", "texto": "CERRADA"}
+				{"id": "pue_1840", "fecha": "05/04", "hora": "18:40", "texto": "ABIERTA CON CÓDIGO", "detalle": "Don Cristian llega a casa con su código."},
+				{"fecha": "05/04", "hora": "18:41", "texto": "CERRADA", "detalle": "La puerta se cierra detrás de él."},
+				{"id": "pue_2305", "fecha": "05/04", "hora": "23:05", "texto": "BLOQUEO NOCTURNO ACTIVO", "detalle": "La cerradura queda bloqueada hasta que se abra desde dentro."},
+				{"id": "pue_0730", "fecha": "06/04", "hora": "07:30", "texto": "ABIERTA DESDE DENTRO", "detalle": "Don Cristian sale de casa por la mañana."},
+				{"fecha": "06/04", "hora": "07:31", "texto": "CERRADA", "detalle": "La puerta se cierra al salir."}
 			]
 		}
 	],
 	"preguntas": [
 		{
 			"texto": "¿Cuándo desaparece la comida?",
-			"pistas": ["c_nevera"],
-			"respuesta": "02:46. La nevera se abrió con el botón asistido."
+			"opciones": [
+				{"texto": "A las 23:20, al abrir la nevera.", "pistas": ["nev_2320"]},
+				{"texto": "A las 02:46, con la apertura asistida.", "pistas": ["nev_0246"], "correcta": true},
+				{"texto": "Cuando sube la temperatura.", "pistas": ["nev_temp"]},
+				{"texto": "A las 06:32, en la mañana.", "pistas": ["nev_0632"]}
+			]
 		},
 		{
 			"texto": "¿Alguien entró por la puerta principal?",
-			"pistas": ["c_puerta"],
-			"respuesta": "No. La puerta quedó bloqueada desde las 23:05."
+			"opciones": [
+				{"texto": "Sí, alguien con código a las 18:40.", "pistas": ["pue_1840"]},
+				{"texto": "No, estuvo bloqueada desde las 23:05.", "pistas": ["pue_2305"], "correcta": true},
+				{"texto": "Sí, alguien entró a las 07:30.", "pistas": ["pue_0730"]}
+			]
 		},
 		{
 			"texto": "¿Fue una persona?",
-			"pistas": ["c_pir_cocina", "c_pir_pasillo|c_pir_pasillo_2"],
-			"respuesta": "No. Algo pequeño cruzó el pasillo y el PIR anti-mascotas no vio a nadie."
+			"opciones": [
+				{"texto": "Sí, hubo movimiento en el pasillo.", "pistas": ["pas_0241", "pas_0258"]},
+				{"texto": "Sí, la cocina detectó a alguien.", "pistas": ["coc_23"]},
+				{"texto": "No, la cocina no detectó a nadie entre 02:00 y 03:00.", "pistas": ["coc_02"], "correcta": true}
+			]
 		},
 		{
 			"texto": "¿Quién se come la comida y por dónde entra?",
-			"pistas": ["c_gatera|c_gatera_2"],
-			"respuesta": "Un gato sin registrar. Entra por la gatera de la lavandería."
+			"opciones": [
+				{"texto": "Alguien de la casa, desde el dormitorio.", "pistas": ["pas_2318"]},
+				{"texto": "Un animal sin chip de la casa, por la gatera.", "pistas": ["gat_in", "gat_out"], "correcta": true},
+				{"texto": "Alguien con llave, por la puerta.", "pistas": ["pue_0730"]}
+			]
 		}
 	]
 }
