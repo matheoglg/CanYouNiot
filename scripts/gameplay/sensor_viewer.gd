@@ -4,6 +4,7 @@ extends Control
 ## (o ←/→). "Marcar como pista" la manda a la libreta y al timeline.
 
 signal mark_requested(sensor_id: String, index: int)
+signal unmark_requested(sensor_id: String, index: int)
 signal notebook_requested
 
 const ROWS := 8
@@ -26,7 +27,7 @@ var _mark: Button
 var _prev: TextureButton
 var _next: TextureButton
 var _notebook: TextureButton
-var _badge: TextureRect
+var _badge: NinePatchRect
 var _badge_label: Label
 
 
@@ -44,13 +45,14 @@ func _ready() -> void:
 	_notebook.mouse_entered.connect(func(): _notebook.position.y = 3)
 	_notebook.mouse_exited.connect(func(): _notebook.position.y = 4)
 	add_child(_notebook)
-	_badge = TextureRect.new()
+	# contador: pastilla que se estira con el número (letra chica)
+	_badge = NinePatchRect.new()
 	_badge.texture = UI.tex("badge")
-	_badge.position = Vector2(14, -3)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_badge.set_patch_margin(side, 6)
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_notebook.add_child(_badge)
-	_badge_label = UI.label("0", UI.CREAM, Vector2(0, -2))
-	_badge_label.size = Vector2(11, 13)
+	_badge_label = UI.small_label("0", UI.CREAM, Vector2(0, 2))
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_badge.add_child(_badge_label)
 
@@ -70,7 +72,7 @@ func _ready() -> void:
 	_device.add_child(_page_label)
 	var battery := TextureRect.new()
 	battery.texture = UI.tex("battery")
-	battery.position = Vector2(DEVICE_RECT.size.x - 28, 10)
+	battery.position = Vector2(DEVICE_RECT.size.x - 25, 10)
 	_device.add_child(battery)
 	var divider := ColorRect.new()
 	divider.color = UI.CYAN_DARK
@@ -110,8 +112,21 @@ func setup(case_data: CaseData, is_marked: Callable) -> void:
 
 
 func set_clue_count(n: int) -> void:
-	_badge_label.text = str(n)
+	var text := str(n)
+	var w := UI.SMALL.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.SMALL_SIZE).x
+	var bw := maxf(13, ceilf(w) + 7)
+	if int(bw) % 2 == 0:
+		bw += 1
+	_badge.size = Vector2(bw, 13)
+	_badge.position = Vector2(24 - bw + 5, -4)
+	_badge_label.size = Vector2(bw, 9)
+	_badge_label.text = text
 	_badge.visible = n > 0
+
+
+## Para que el visor se repinte cuando se quita una pista desde afuera.
+func refresh() -> void:
+	_refresh()
 
 
 ## Pequeño salto de la libreta cuando entra una pista nueva.
@@ -219,8 +234,8 @@ func _update_button() -> void:
 		_mark.text = "MARCAR COMO PISTA"
 		_mark.disabled = true
 	elif _is_marked.call(_sensor.id, _selected):
-		_mark.text = "YA ES PISTA"
-		_mark.disabled = true
+		_mark.text = "QUITAR PISTA"
+		_mark.disabled = false
 	else:
 		_mark.text = "MARCAR COMO PISTA"
 		_mark.disabled = false
@@ -231,7 +246,8 @@ func _update_button() -> void:
 func _on_row_input(event: InputEvent, i: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_select(_page * ROWS + i)
-		if event.double_click and not _mark.disabled:
+		if event.double_click and not _mark.disabled \
+				and not _is_marked.call(_sensor.id, _selected):
 			_on_mark()
 
 
@@ -257,6 +273,10 @@ func _turn(dir: int) -> void:
 
 func _on_mark() -> void:
 	if _mark.disabled:
+		return
+	if _is_marked.call(_sensor.id, _selected):
+		unmark_requested.emit(_sensor.id, _selected)
+		_refresh()
 		return
 	mark_requested.emit(_sensor.id, _selected)
 	var row := _rows[_selected % ROWS]
