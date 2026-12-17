@@ -1,7 +1,8 @@
 extends Node
 ## Música de fondo (autoload "Music"). Vive fuera de las escenas para que
 ## la canción siga sonando al pasar de una escena a otra sin cortarse.
-## Soporta entrar y salir con fundido, y un volumen propio por canción.
+## Soporta entrar y salir con fundido, un volumen propio por canción y
+## listas de canciones en orden aleatorio (la investigación).
 
 const MENU_THEME := "res://assets/audio/music/menu_theme.ogg"
 const SILENT_DB := -60.0
@@ -9,11 +10,52 @@ const SILENT_DB := -60.0
 var _player := AudioStreamPlayer.new()
 var _tween: Tween
 var _target_db := 0.0
+var _playlist: Array = []
+var _queue: Array = []
+var _last := ""
 
 
 func _ready() -> void:
 	_player.bus = &"Music"
 	add_child(_player)
+	_player.finished.connect(_on_finished)
+
+
+## Reproduce varias canciones en orden aleatorio, una tras otra, sin fin.
+## Al acabarse la lista se baraja de nuevo (sin repetir la última).
+func play_playlist(paths: Array, fade_in := 0.0, volume_db := 0.0) -> void:
+	_kill_tween()
+	_playlist = paths.duplicate()
+	_queue = []
+	_target_db = volume_db
+	_play_next(fade_in)
+
+
+func _on_finished() -> void:
+	if not _playlist.is_empty():
+		_play_next(0.0)
+
+
+func _play_next(fade_in: float) -> void:
+	if _queue.is_empty():
+		_queue = _playlist.duplicate()
+		_queue.shuffle()
+		if _queue.size() > 1 and _queue[0] == _last:
+			_queue.push_back(_queue.pop_front())
+	var path: String = _queue.pop_front()
+	_last = path
+	var stream := load(path) as AudioStreamOggVorbis
+	if stream == null:
+		push_warning("Música no encontrada: %s" % path)
+		return
+	stream.loop = false
+	_player.stream = stream
+	_player.volume_db = SILENT_DB if fade_in > 0.0 else _target_db
+	_player.play()
+	if fade_in > 0.0:
+		_tween = create_tween()
+		_tween.tween_property(_player, "volume_db", _target_db, fade_in) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## Reproduce la música del menú. Si ya está sonando, no la reinicia.
@@ -25,6 +67,7 @@ func play_menu() -> void:
 ## fade_in: segundos que tarda en llegar a su volumen.
 ## volume_db: volumen propio de la canción (para emparejar pistas más fuertes).
 func play(path: String, fade_in := 0.0, volume_db := 0.0) -> void:
+	_playlist = []
 	if _player.playing and _player.stream and _player.stream.resource_path == path:
 		return
 	if not ResourceLoader.exists(path):
@@ -47,6 +90,7 @@ func play(path: String, fade_in := 0.0, volume_db := 0.0) -> void:
 ## Detiene la música, con fundido de salida opcional.
 func stop(fade_out := 0.0) -> void:
 	_kill_tween()
+	_playlist = []
 	if fade_out <= 0.0 or not _player.playing:
 		_player.stop()
 		return
