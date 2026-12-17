@@ -2,6 +2,9 @@ class_name UI
 ## Colores y ayudas compartidas por la pantalla de investigación.
 
 const FONT := preload("res://assets/fonts/m5x7.ttf")
+## Letra chica (Tiny5) para la libreta y los contadores; nítida a tamaño 8.
+const SMALL := preload("res://assets/fonts/tiny5.ttf")
+const SMALL_SIZE := 8
 const SPRITES := "res://assets/sprites/gameplay/"
 
 const CREAM := Color8(252, 240, 217)
@@ -16,6 +19,9 @@ const INK := Color8(48, 40, 78)
 const INK_BLUE := Color8(44, 86, 158)
 const INK_RED := Color8(168, 62, 74)
 const INK_FADED := Color8(158, 146, 130)
+const INK_GREEN := Color8(46, 128, 70)
+const INK_GRAY := Color8(150, 144, 136)
+const GREEN := Color8(110, 200, 120)
 
 
 static func label(text: String, color := CREAM, pos := Vector2.ZERO) -> Label:
@@ -27,6 +33,36 @@ static func label(text: String, color := CREAM, pos := Vector2.ZERO) -> Label:
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+static func small_label(text: String, color := CREAM, pos := Vector2.ZERO) -> Label:
+	var l := label(text, color, pos)
+	l.add_theme_font_override("font", SMALL)
+	l.add_theme_font_size_override("font_size", SMALL_SIZE)
+	return l
+
+
+## Sonido de una sola vez colgado de `owner`; se borra al terminar.
+static func play(owner: Node, stream: AudioStream, db := 0.0, bus := &"SFX") -> void:
+	if stream == null or not owner.is_inside_tree():
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = db
+	p.bus = bus
+	owner.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+## Panel 9-patch de menús y avisos.
+static func panel(size: Vector2) -> NinePatchRect:
+	var n := NinePatchRect.new()
+	n.texture = tex("menu_panel")
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		n.set_patch_margin(side, 4)
+	n.size = size
+	return n
 
 
 static func rich(bbcode: String, pos: Vector2, size: Vector2) -> RichTextLabel:
