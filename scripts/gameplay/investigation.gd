@@ -1,19 +1,12 @@
 extends Control
 ## Pantalla de investigación: arma el caso y conecta mapa, visor, timeline,
-## libreta, oficina y menú de configuración.
+## libreta, oficina y menú de opciones.
 ##
 ## Al entrar: pantalla negra con la radio policial; al terminar, los paneles
 ## llegan uno a uno (oficina y mapa, luego header, visor y timeline) y empieza
 ## la música en aleatorio. Al resolver el caso sigue la escena final.
 
 const DEFAULT_CASE := "res://data/cases/caso_01.json"
-const PLAYLIST := [
-	"res://assets/audio/music/cool_vibes.ogg",
-	"res://assets/audio/music/niles_blues.ogg",
-	"res://assets/audio/music/octoblues.ogg",
-	"res://assets/audio/music/opportunity_walks.ogg",
-]
-const MUSIC_DB := -2.0
 const SFX_RADIO := preload("res://assets/audio/sfx/radiopol.wav")
 const SFX_SENSOR := preload("res://assets/audio/sfx/clic_sensor.wav")
 const SFX_PENCIL := preload("res://assets/audio/sfx/pencil_writing.wav")
@@ -27,7 +20,7 @@ const SFX_SOLVED := preload("res://assets/audio/sfx/caso_concluido.wav")
 @onready var _office: Control = $Office
 @onready var _popup: Control = $Popup
 @onready var _notebook: CanvasLayer = $Notebook
-@onready var _settings: CanvasLayer = $Settings
+@onready var _settings: CanvasLayer = $OptionsMenu
 @onready var _fade: ColorRect = $FadeLayer/Fade
 @onready var _radio_label: Label = $FadeLayer/Radio
 @onready var _stamp: Label = $FadeLayer/Stamp
@@ -140,7 +133,7 @@ func _build_in() -> void:
 		t.tween_property(c, "modulate:a", 1.0, 0.25).set_delay(delay)
 		delay += 0.22
 	await get_tree().create_timer(delay + 0.4).timeout
-	Music.play_playlist(PLAYLIST, 2.0, MUSIC_DB)
+	Music.play_office()
 	_ready_to_play = true
 
 
@@ -211,6 +204,8 @@ func _open_notebook() -> void:
 
 func _state() -> Dictionary:
 	return {
+		"stage": "case",
+		"progress": Progress.to_dict(),
 		"case": _case_path(),
 		"outro": Flow.case_outro,
 		"marked": _marked.keys(),
@@ -275,7 +270,7 @@ func _on_conclude() -> void:
 	tw.tween_callback(func(): _fade.visible = true)
 	tw.tween_property(_fade, "color:a", 1.0, 1.2).from(0.0)
 	await tw.finished
-	Flow.finish_case()
+	Flow.finish_case(_case.info)
 
 
 func _input(event: InputEvent) -> void:

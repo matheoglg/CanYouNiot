@@ -4,6 +4,9 @@ extends Node
 
 const CUTSCENE := "res://scenes/cutscene/cutscene.tscn"
 const MAIN_MENU := "res://scenes/main_menu/main_menu.tscn"
+const SHOP := "res://scenes/shop/shop.tscn"
+## Agradecimiento de la demo: sale al avanzar desde la tienda, antes del menú.
+const DEMO_END := "res://data/scenes/fin_demo.txt"
 const INVESTIGATION := "res://scenes/gameplay/investigation.tscn"
 
 ## Guion que va a reproducir la próxima escena de historia.
@@ -30,14 +33,19 @@ func play_level(script_path: String, case_file: String, outro_script := "") -> v
 	case_path = case_file
 	case_outro = outro_script
 	resume = {}
+	Progress.reset()
 	play_cutscene(script_path, INVESTIGATION)
 
 
-## "Continuar": vuelve a la investigación guardada, tal como quedó.
+## "Continuar": vuelve a la investigación o a la tienda, tal como quedó.
 func continue_game() -> void:
 	var data := SaveSystem.load_save()
 	if data.is_empty():
 		get_tree().change_scene_to_file(MAIN_MENU)
+		return
+	Progress.from_dict(data.get("progress", {}))
+	if data.get("stage", "case") == "shop":
+		get_tree().change_scene_to_file(SHOP)
 		return
 	case_path = data.get("case", "")
 	case_outro = data.get("outro", "")
@@ -45,11 +53,23 @@ func continue_game() -> void:
 	get_tree().change_scene_to_file(INVESTIGATION)
 
 
-## Caso resuelto: escena final (si hay) y de vuelta al menú.
-func finish_case() -> void:
+## Caso resuelto: se cobra el pago, sigue la escena final (que muestra
+## "Caso N Completado") y de ahí se pasa a la tienda.
+func finish_case(info: Dictionary) -> void:
 	resume = {}
-	SaveSystem.clear()
+	Progress.complete_case(info)
+	save_shop()
 	if case_outro != "":
-		play_cutscene(case_outro, MAIN_MENU)
+		play_cutscene(case_outro, SHOP)
 	else:
-		get_tree().change_scene_to_file(MAIN_MENU)
+		get_tree().change_scene_to_file(SHOP)
+
+
+func save_shop() -> void:
+	SaveSystem.save({"stage": "shop", "progress": Progress.to_dict()})
+
+
+## Flecha de la tienda. Todavía no hay caso 2: agradecimiento y menú.
+func leave_shop() -> void:
+	save_shop()
+	play_cutscene(DEMO_END, MAIN_MENU)

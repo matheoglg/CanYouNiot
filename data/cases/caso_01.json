@@ -4,6 +4,8 @@
 	"titulo": "LA NEVERA VACÍA",
 	"lugar": "CASA DE DON CRISTIAN",
 	"estado_mia": "ENDEUDADA",
+	"pago": 250,
+	"estado_despues": "CASI ISE 1",
 	"mapa": {
 		"tamano": [175, 103],
 		"cuartos": [

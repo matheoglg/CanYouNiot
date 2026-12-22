@@ -5,6 +5,14 @@ extends Node
 ## listas de canciones en orden aleatorio (la investigación).
 
 const MENU_THEME := "res://assets/audio/music/menu_theme.ogg"
+## Canciones de la oficina (investigación y tienda).
+const OFFICE_PLAYLIST := [
+	"res://assets/audio/music/cool_vibes.ogg",
+	"res://assets/audio/music/niles_blues.ogg",
+	"res://assets/audio/music/octoblues.ogg",
+	"res://assets/audio/music/opportunity_walks.ogg",
+]
+const OFFICE_DB := -2.0
 const SILENT_DB := -60.0
 
 var _player := AudioStreamPlayer.new()
@@ -56,6 +64,10 @@ func _play_next(fade_in: float) -> void:
 		_tween = create_tween()
 		_tween.tween_property(_player, "volume_db", _target_db, fade_in) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func play_office(fade_in := 2.0) -> void:
+	play_playlist(OFFICE_PLAYLIST, fade_in, OFFICE_DB)
 
 
 ## Reproduce la música del menú. Si ya está sonando, no la reinicia.
