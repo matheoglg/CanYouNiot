@@ -4,5 +4,5 @@
 @personaje Mía = mia
 
 @negro 1.5
-Mía (neutral): “Con que a la final era un gato...”
+Mía (eureka): “Con que a la final era un gato...”
 @pago

@@ -18,8 +18,8 @@ Mía (alegre): “Encantada, soy Mía, Mía Watson, miembro oficial del club NIo
 Mía (melancolica): “La verdad la vida ha sido un poco dura desde que salí del colegio, incluso ahora me encuentro sola, yendo a la universidad con esta lluvia torrencial. Hace dos días fue mi cumpleaños y el único regalo que me dieron fue una advertencia por no pagar a tiempo mi arriendo, como si fuera fácil obtener dinero…, al menos mi familia y amigos me felicitaron por mensaje, pero no es lo mismo sinceramente.”
 Mía (avergonzada): “Como puedes ver, esta vida de estudiante no es fácil, ir en bus a horas pico no es lo más bonito del mundo, y menos tener 1 dólar el cual es solo para mi pasaje del día.”
 Mía (sorprendida): “¿Mmm? ¿Este traje? Hoy tengo una exposición, por eso voy vestida así y además…”
-Mía (avergonzada): “No sé por qué siempre hago lo mismo, hablo sola como si alguien más me estuviera escuchando. *Suspiro*”
-Mía (melancolica): “Cómo quisiera salir a beber un café ahora mismo con él, pero ni siquiera tengo forma de contactarlo, espero algún día volverlo a ver, su familia era muy agradable.”
+Mía (aliviada): “No sé por qué siempre hago lo mismo, hablo sola como si alguien más me estuviera escuchando. *Suspiro*”
+Mía (sonrojada): “Cómo quisiera salir a beber un café ahora mismo con él, pero ni siquiera tengo forma de contactarlo, espero algún día volverlo a ver, su familia era muy agradable.”
 
 @musica_fin 3
 @negro 2.5
@@ -37,13 +37,16 @@ Mía (avergonzada): “Ughhh, me trabé un poco en la exposición pero espero ha
 Señor (desesperado): “¡Por fin alguien que puede ayudarme, he estado buscando en todos lados y sabía que en esta universidad habría detectives!”
 Mía (sorprendida): “Eeeeh, señor, lo siento pero yo no soy una…”
 Señor (desesperado): “¡Por favor ayúdeme! ¡Le pagaré lo que sea!”
-Mía (sorprendida): “¿L-l-lo que sea? (Esta es mi oportunidad para pagar el alquiler). *Cof cof* Así es, soy una detective, pero primero requiero que se identifique y me explique su problema antes de proceder con el caso. (¿Aun así, quién busca detectives en una universidad?)”
+Mía (emocionada): “¿L-l-lo que sea? (Esta es mi oportunidad para pagar el alquiler).”
+Mía (confiada): “*Cof cof* Así es, soy una detective, pero primero requiero que se identifique y me explique su problema antes de proceder con el caso.”
+Mía (dubitativa): (¿Aun así, quién busca detectives en una universidad?)
 Sr. Cristian (triste): “Lo siento, lo siento, me llamo Cristian, señorita. Algo pasa dentro de mi casa, cada que me despierto, dentro de la nevera desaparece gran parte de la comida, ¡Y yo me quedo sin desayunar!”
 Sr. Cristian (desesperado): “La verdad he intentado averiguar quién es pero no tengo dinero para instalar cámaras en mi casa, apenas y tengo un par de sensores los cuales realmente no entiendo cómo funcionan, ya estaban ahí cuando alquilé el lugar, por favor, debe ayudarme o si no, no podré seguir con mi dieta.”
-Mía (neutral): “Bien, lo ayudaré, pero debe entender que mis servicios son relativamente costosos estimado Cristian, por ser su primera vez le ofreceré un descuento, ¿cuánto está dispuesto a pagar?”
+Mía (confiada): “Bien, lo ayudaré, pero debe entender que mis servicios son relativamente costosos estimado Cristian, por ser su primera vez le ofreceré un descuento, ¿cuánto está dispuesto a pagar?”
 Sr. Cristian (desesperado): “Lo que sea, pagaré 200 o más si es lo que cobra pero le ruego que me ayude.”
-Mía (sorprendida): “(¿¿¿¿DOSCIENTOS DÓLARES????), COF COF bien, que le parecen 250 dólares, normalmente mi estándar está en 350 pero le ofrezco ese precio especial sólo para usted.”
-Mía (avergonzada): (¿Tiene 200 para pagarme pero no para una cámara? Mejor no preguntar.)
+Mía (emocionada): (¿¿¿¿DOSCIENTOS DÓLARES????)
+Mía (confiada): “COF COF bien, que le parecen 250 dólares, normalmente mi estándar está en 350 pero le ofrezco ese precio especial sólo para usted.”
+Mía (dubitativa): (¿Tiene 200 para pagarme pero no para una cámara? Mejor no preguntar.)
 Sr. Cristian (alegre): “Está bien, 250 al contado, si lo resuelve antes de que amanezca, le daré un bono especial.”
 
 @musica_fin 2.5
@@ -51,5 +54,5 @@ Sr. Cristian (alegre): “Está bien, 250 al contado, si lo resuelve antes de qu
 
 # --- Antes del gameplay -----------------------------------------------------------
 @narracion Así, Mía no tuvo más remedio que volver a las oficinas de NIoT, como ella es amiga del presidente, tenía una copia de las llaves en posesión.
-Mía (neutral): “Ya me compartió el acceso a la app de sus sensores, menos mal estudio computación y sé cómo hacer estas cosas. Veré qué es lo que tiene en casa.”
+Mía (deduciendo): “Ya me compartió el acceso a la app de sus sensores, menos mal estudio computación y sé cómo hacer estas cosas. Veré qué es lo que tiene en casa.”
 @ambiente_fin 2
