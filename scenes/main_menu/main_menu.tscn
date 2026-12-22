@@ -253,13 +253,16 @@ offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="HatCursor" type="Sprite2D" parent="."]
+[node name="HatLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="HatCursor" type="Sprite2D" parent="HatLayer"]
 position = Vector2(60, 202)
 texture = ExtResource("hat_cursor_png")
 hframes = 2
 script = ExtResource("hat_cursor_gd")
 
-[node name="TapSfx" type="AudioStreamPlayer" parent="HatCursor"]
+[node name="TapSfx" type="AudioStreamPlayer" parent="HatLayer/HatCursor"]
 stream = ExtResource("hat_click_wav")
 volume_db = 2.0
 bus = &"SFX"

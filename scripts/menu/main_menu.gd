@@ -4,6 +4,7 @@ extends Node2D
 
 const FIRST_SCENE := "res://data/scenes/pre_nivel_1.txt"
 const FIRST_CASE := "res://data/cases/caso_01.json"
+const HAT_LAYER := 5
 const FIRST_OUTRO := "res://data/scenes/post_nivel_1.txt"
 
 @onready var _buttons: VBoxContainer = $Options
@@ -13,7 +14,8 @@ const FIRST_OUTRO := "res://data/scenes/post_nivel_1.txt"
 @onready var _credits: TextureButton = $Options/Credits
 @onready var _quit: TextureButton = $Options/Quit
 @onready var _toast: Sprite2D = $Toast
-@onready var _hat: Node = get_node_or_null("HatCursor")
+@onready var _hat: Node = get_node_or_null("HatLayer/HatCursor")
+@onready var _hat_layer: CanvasLayer = get_node_or_null("HatLayer")
 @onready var _hover_sfx: AudioStreamPlayer = $HoverSfx
 @onready var _fade: ColorRect = get_node_or_null("FadeLayer/Fade")
 
@@ -40,6 +42,7 @@ func _ready() -> void:
 
 	_options_menu.show_exit = false  # ya estamos en el menú principal
 	add_child(_options_menu)
+	_options_menu.closed.connect(_set_hat_layer.bind(HAT_LAYER))
 
 	_toast.visible = false
 	Music.play_menu()
@@ -85,7 +88,15 @@ func _on_options() -> void:
 	_blip()
 	if _hat:
 		_hat.tap()
+	_set_hat_layer(_options_menu.layer + 1)
 	_options_menu.open()
+
+
+## El sombrero va por debajo del fundido a negro, salvo con las opciones
+## abiertas: ahí pasa al frente para poder ver dónde se apunta.
+func _set_hat_layer(layer: int) -> void:
+	if _hat_layer:
+		_hat_layer.layer = layer
 
 
 func _coming_soon(b: TextureButton) -> void:
