@@ -6,7 +6,7 @@ IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 
 Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
-Pre-Nivel 1 y la investigación del caso 1** (al concluir el caso se vuelve al menú).
+Pre-Nivel 1, investigación del caso 1, tienda y menú de opciones**.
 
 ## Flujo al iniciar
 
@@ -75,6 +75,7 @@ python import_portraits.py # retratos de diálogo
 python import_scene.py     # ilustraciones de las escenas de historia
 python gen_office.py       # oficina NIoT (Mía, café, tuppers, letrero) desde ref/office/
 python gen_gameplay_ui.py  # marcos, botones, iconos y cursores de la investigación
+python gen_shop.py         # tienda, objetos de la oficina y menú de opciones
 python import_notebook.py  # libreta grande desde ref/gameplay/libreta.png
 python ../audio/gen_sfx.py # chispazo de la farola
 ```
@@ -101,6 +102,7 @@ Cada escena es un guion de texto en `data/scenes/`. "Jugar" reproduce
 @personaje Mía = mia                 nombre visible = id del retrato
 @tarjeta 6 de abril de 2026 | 3:00 PM fecha y hora grandes en pantalla negra
 @narracion Texto...                  texto centrado en pantalla negra
+@pago                                "Caso N Completado" y el pago del caso, en grande
 @nota Texto... | -M                  texto centrado con una firma abajo a la derecha
 @fondo bus 3                         ilustración assets/sprites/scenes/bus.png, aparece en 3 s
 @fondo bus 3 0.9 suave               ...con 0.9 s por cuadro y fundido entre cuadros
@@ -131,22 +133,22 @@ se dividen solos en varias cajas.
 
 `scenes/gameplay/investigation.tscn` carga el caso que indique `Flow`.
 `Flow.play_level(guion, caso, guion_final)` reproduce la escena de historia, luego
-el caso y, al resolverlo, la escena final antes de volver al menú.
+el caso y, al resolverlo, la escena final, el pago y la tienda.
 
 Al entrar suena la radio policial en negro (clic la salta); después los paneles
 llegan uno a uno y empieza la música en orden aleatorio.
 
 | Zona | Qué hace |
 |---|---|
-| Header | Rueda: menú con *Opciones* (vacío por ahora) y *Salir al menú principal* (pide confirmación y guarda la partida). Botón para silenciar la música (bus `Music`). Caso y estado de Mía |
+| Header | Rueda: abre el menú de opciones. Botón para silenciar la música (es el mismo volumen del slider). Caso y estado de Mía |
 | Mapa | Plano con puertas, ventanas y muebles; clic en un sensor lo abre en el visor. Orbe gris = sin revisar, cian = viéndolo, morado = revisado |
 | Visor | Registros del sensor. Clic (o ↑/↓) elige una línea, flechas (o ←/→) cambian de página. "Marcar como pista" (o Enter / doble clic) la guarda; en una línea ya marcada el botón dice "Quitar pista" |
 | Timeline | Pistas en orden de hora; las flechas mueven el carrusel. Clic en una pista: descripción breve y opción de quitarla |
 | Libreta | Pistas a la izquierda (con páginas). A la derecha, las preguntas de una en una: sus opciones aparecen al marcar las pistas que las respaldan. Correcta = verde, incorrecta = roja. "Concluir caso" se activa con todas respondidas |
 | Oficina | Clic en la taza (sorbo), los tuppers o el letrero; Mía teclea, usa el mouse y dice frases cada cierto rato |
 
-"Continuar" en el menú vuelve a la investigación guardada (`user://save.json`):
-pistas, respuestas y sensores revisados. Al resolver el caso se borra.
+"Continuar" en el menú vuelve a la investigación o a la tienda guardada
+(`user://save.json`), con pistas, respuestas, dinero y objetos. "Jugar" empieza de cero.
 
 ### Formato de un caso (`data/cases/*.json`)
 
@@ -160,6 +162,25 @@ pistas, respuestas y sensores revisados. Al resolver el caso se borra.
   `{fecha, hora, texto, detalle}` y, si alguna opción lo usa, un `id`.
 - `preguntas`: `{texto, opciones}`; cada opción es `{texto, pistas: [id de evento],
   correcta}`. La opción aparece cuando cualquiera de sus pistas está marcada.
+
+## Tienda
+
+`scenes/shop/shop.tscn` sale después de cada caso. Los objetos (nombre, precio,
+descripción y comentario de Mía) están en `data/shop/tienda.json`.
+
+- El pago y el estado de Mía salen del caso: `pago` y `estado_despues` en su JSON.
+- `Progress` (autoload) guarda dinero y objetos comprados; la oficina
+  (`scenes/gameplay/office.tscn`, la misma en investigación y tienda) los muestra.
+- La posición de cada objeto en la oficina la calcula `gen_shop.py` desde
+  `ref/office/objetos/` y queda en `assets/sprites/office/objects/objects.json`.
+- La flecha llama a `Flow.leave_shop()`: por ahora, agradecimiento de la demo
+  (`data/scenes/fin_demo.txt`) y menú. Ahí se conecta el nivel 2.
+
+## Opciones
+
+`scripts/menu/options_menu.gd` (menú principal y rueda). `Settings` (autoload) guarda
+todo en `user://settings.cfg`. SFX incluye el ambiente. Música en 0 = silenciada. En
+ventana se usa el múltiplo de 640x360 más grande que quepa. F11 alterna el modo.
 
 ## Frases de la detective
 
