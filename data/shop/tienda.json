@@ -1,0 +1,47 @@
+{
+	"nombre": "SHAIN",
+	"objetos": [
+		{
+			"id": "gorro",
+			"nombre": "Gorro de tela misterioso",
+			"precio": 150,
+			"descripcion": "Gorro para aquellos que buscan estilo y glamour.",
+			"mia": "Un gorro que emana seriedad, alguien muy importante debió haberlo usado, tal vez tenía cargo de presidente."
+		},
+		{
+			"id": "pulsera",
+			"nombre": "Pulsera de plata",
+			"precio": 200,
+			"descripcion": "Pulsera muy bien cuidada, plata inoxidable.",
+			"mia": "Está prácticamente intacta, quien la tuvo debió cuidarla con bastante cariño."
+		},
+		{
+			"id": "ventilador",
+			"nombre": "Mini-ventilador",
+			"precio": 50,
+			"descripcion": "Muy útil para los días calurosos, precio especial.",
+			"mia": "Recuerdo que la vicepresidenta tenía uno... Era mejor soplar uno mismo que eso."
+		},
+		{
+			"id": "tulipan",
+			"nombre": "Tulipán",
+			"precio": 30,
+			"descripcion": "Una flor hermosa para esa persona que está en tu corazón.",
+			"mia": "Parece un buen regalo para una pareja, como yo no tengo..."
+		},
+		{
+			"id": "casita",
+			"nombre": "Casita electrónica",
+			"precio": 300,
+			"descripcion": "Una mini casa con funcionamiento IoT, ¡experimenta ya!",
+			"mia": "Seguro que con esto me ascienden a miembro destacado."
+		},
+		{
+			"id": "arduino",
+			"nombre": "Arduino UNO",
+			"precio": 100,
+			"descripcion": "Un dispositivo Arduino UNO para tus proyectos electrónicos.",
+			"mia": "Con esto podré compensar el que dañé sin querer... Malditos LEDs."
+		}
+	]
+}
