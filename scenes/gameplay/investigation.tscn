@@ -8,19 +8,12 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/gameplay/panel_map.png" id="p4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gameplay/panel_office.png" id="p5"]
 [ext_resource type="Script" path="res://scripts/gameplay/clue_popup.gd" id="17"]
-[ext_resource type="Script" path="res://scripts/gameplay/settings_menu.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/menu/options_menu.gd" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/office.tscn" id="office"]
 [ext_resource type="Script" path="res://scripts/gameplay/header.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/gameplay/sensor_viewer.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/gameplay/timeline.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/gameplay/map_view.gd" id="6"]
-[ext_resource type="Script" path="res://scripts/gameplay/office_panel.gd" id="7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/office/base.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/office/letrero.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/sprites/office/tupper.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/sprites/office/mia.png" id="11"]
-[ext_resource type="Script" path="res://scripts/menu/speech_bubble.gd" id="12"]
-[ext_resource type="Texture2D" path="res://assets/sprites/menu/bubble_box.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/sprites/menu/bubble_tail.png" id="14"]
 [ext_resource type="FontFile" path="res://assets/fonts/m5x7.ttf" id="15"]
 [ext_resource type="Script" path="res://scripts/gameplay/notebook.gd" id="16"]
 
@@ -114,14 +107,11 @@ mouse_filter = 2
 show_behind_parent = true
 texture = ExtResource("p4")
 
-[node name="Office" type="Control" parent="."]
-layout_mode = 0
+[node name="Office" parent="." instance=ExtResource("office")]
 offset_left = 452.0
 offset_top = 136.0
 offset_right = 633.0
 offset_bottom = 352.0
-mouse_filter = 1
-script = ExtResource("7")
 
 [node name="Frame" type="TextureRect" parent="Office"]
 layout_mode = 0
@@ -133,61 +123,6 @@ mouse_filter = 2
 show_behind_parent = true
 texture = ExtResource("p5")
 
-[node name="Base" type="TextureRect" parent="Office"]
-layout_mode = 0
-offset_right = 181.0
-offset_bottom = 216.0
-mouse_filter = 2
-texture = ExtResource("8")
-
-[node name="Sign" type="Sprite2D" parent="Office"]
-texture = ExtResource("9")
-centered = false
-hframes = 6
-frame = 1
-
-[node name="Tupper" type="Sprite2D" parent="Office"]
-texture = ExtResource("10")
-centered = false
-hframes = 2
-
-[node name="Mia" type="Sprite2D" parent="Office"]
-texture = ExtResource("11")
-centered = false
-hframes = 12
-
-[node name="SpeechBubble" type="Node2D" parent="Office"]
-position = Vector2(84, 96)
-script = ExtResource("12")
-first_delay = 4.0
-hold_time = 5.0
-pause_range = Vector2(8, 14)
-max_text_width = 140
-box_anchor = 0.5
-
-[node name="Box" type="NinePatchRect" parent="Office/SpeechBubble"]
-offset_right = 40.0
-offset_bottom = 20.0
-texture = ExtResource("13")
-patch_margin_left = 2
-patch_margin_top = 2
-patch_margin_right = 2
-patch_margin_bottom = 2
-
-[node name="Text" type="Label" parent="Office/SpeechBubble/Box"]
-layout_mode = 0
-offset_right = 140.0
-offset_bottom = 14.0
-theme_override_colors/font_color = Color(0.039, 0.031, 0.082, 1)
-theme_override_fonts/font = ExtResource("15")
-theme_override_font_sizes/font_size = 16
-theme_override_constants/line_spacing = 1
-autowrap_mode = 3
-
-[node name="Tail" type="Sprite2D" parent="Office/SpeechBubble"]
-texture = ExtResource("14")
-centered = false
-
 [node name="Popup" type="Control" parent="."]
 layout_mode = 0
 offset_right = 640.0
@@ -198,7 +133,7 @@ script = ExtResource("17")
 [node name="Notebook" type="CanvasLayer" parent="."]
 script = ExtResource("16")
 
-[node name="Settings" type="CanvasLayer" parent="."]
+[node name="OptionsMenu" type="CanvasLayer" parent="."]
 script = ExtResource("18")
 
 [node name="FadeLayer" type="CanvasLayer" parent="."]

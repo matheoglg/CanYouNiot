@@ -24,12 +24,18 @@ extends Node2D
 ## 0.5 = centrada sobre ella (oficina, para no salirse del panel).
 @export_range(0.0, 1.0) var box_anchor := 1.0
 
+## Con auto apagado no dice frases solo: habla cuando se llama a say().
+@export var auto := true
+## Límites horizontales de la caja respecto a la colita (0,0 = sin límite).
+@export var x_limits := Vector2.ZERO
+
 @onready var _box: NinePatchRect = $Box
 @onready var _label: Label = $Box/Text
 @onready var _tail: Sprite2D = $Tail
 
 var _bag: Array[String] = []
 var _last := ""
+var _say_id := 0
 
 
 func _ready() -> void:
@@ -41,7 +47,7 @@ func _ready() -> void:
 func _loop() -> void:
 	if not await _wait(first_delay):
 		return
-	while is_inside_tree():
+	while is_inside_tree() and auto:
 		_show(_next_phrase())
 		var tw := create_tween()
 		tw.tween_property(self, "scale", Vector2.ONE, 0.12).from(Vector2(0.2, 0.2)) \
@@ -63,6 +69,33 @@ func _loop() -> void:
 		visible = false
 		if not await _wait(randf_range(pause_range.x, pause_range.y)):
 			return
+
+
+## Dice un texto y lo deja hasta el próximo say() o hush().
+func say(text: String) -> void:
+	_say_id += 1
+	var id := _say_id
+	_show(text)
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector2.ONE, 0.12).from(Vector2(0.2, 0.2)) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for i in range(1, _label.get_total_character_count() + 1):
+		_label.visible_characters = i
+		if not await _wait(char_time) or id != _say_id:
+			return
+
+
+## Se encoge hacia quien habla y desaparece.
+func hush() -> void:
+	_say_id += 1
+	var id := _say_id
+	if not visible:
+		return
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector2(0.1, 0.1), 0.12)
+	await tw.finished
+	if id == _say_id:
+		visible = false
 
 
 ## Saca frases al azar sin repetir hasta usarlas todas (ni dos seguidas).
@@ -94,6 +127,8 @@ func _show(text: String) -> void:
 	_box.size = box_size
 	# la caja queda arriba de la colita (a la izquierda o centrada)
 	_box.position = Vector2(roundf(-1 - box_size.x * box_anchor), -5 - box_size.y)
+	if x_limits != Vector2.ZERO:
+		_box.position.x = clampf(_box.position.x, x_limits.x, x_limits.y - box_size.x)
 	_tail.position = Vector2(-9, -6)
 	scale = Vector2(0.2, 0.2)
 	visible = true

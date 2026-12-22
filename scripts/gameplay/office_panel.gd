@@ -2,8 +2,10 @@ extends Control
 ## Mía trabajando en la oficina del club. Teclea en bucle; al hacer clic en
 ## la taza toma un sorbo (no se acumulan clics), los tuppers con LED y el
 ## letrero NIoT se prenden y apagan. Cada cierto rato dice algo.
+## Los objetos comprados en la tienda (Progress.owned) se ven en su sitio.
 
 const LAYOUT := "res://assets/sprites/office/layout.json"
+const OBJECTS := "res://assets/sprites/office/objects/"
 ## Tecleo: cada cuántos segundos cambia el cuadro, y cuánto dura cada racha.
 const KEY_TIME := Vector2(0.22, 0.38)
 const KEY_SPELL := Vector2(5.0, 9.0)
@@ -18,6 +20,8 @@ const SIP_TIMES := [0.12, 0.12, 0.14, 0.55, 0.14, 0.12, 0.12, 0.14]
 ## Rectángulo de la taza dentro del panel (zona clicable).
 const CUP_RECT := Rect2(50, 170, 20, 26)
 
+## Apagado, Mía no dice sus frases al azar (la tienda usa las suyas).
+@export var talkative := true
 @export var phrases: PackedStringArray = [
 	"Otra vez dormiré mal...",
 	"Si no tomara tanto café tal vez tendría más dinero... y menos azúcar.",
@@ -47,6 +51,8 @@ var _frame_t := 0.0
 var _sfx: AudioStreamPlayer
 var _sign_on := true
 var _sign_t := 0.0
+var _ready_done := false
+var _objects := {}             # id -> Sprite2D
 
 
 func _ready() -> void:
@@ -69,7 +75,43 @@ func _ready() -> void:
 			_toggle_tupper)
 	_add_hotspot(CUP_RECT, _sip)
 	_bubble.phrases = phrases
+	if not talkative:
+		_bubble.auto = false
+		_bubble.max_text_width = 160
+		_bubble.x_limits = Vector2(2 - _bubble.position.x, 179 - _bubble.position.x)
+	_show_owned()
+	Progress.changed.connect(_show_owned)
 	move_child(_bubble, -1)
+
+
+func say(text: String) -> void:
+	_bubble.say(text)
+
+
+func hush() -> void:
+	_bubble.hush()
+
+
+## Pone en la oficina lo que ya se compró; lo recién llegado aparece cayendo.
+func _show_owned() -> void:
+	var places: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OBJECTS + "objects.json"))
+	for id: String in Progress.owned:
+		if _objects.has(id) or not places.has(id):
+			continue
+		var s := Sprite2D.new()
+		s.texture = load(OBJECTS + id + ".png")
+		s.centered = false
+		var home := Vector2(places[id][0], places[id][1])
+		s.position = home
+		add_child(s)
+		move_child(s, _bubble.get_index())
+		_objects[id] = s
+		if _ready_done:
+			var tw := s.create_tween().set_parallel()
+			tw.tween_property(s, "position", home, 0.35).from(home - Vector2(0, 14)) \
+					.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			tw.tween_property(s, "modulate:a", 1.0, 0.15).from(0.0)
+	_ready_done = true
 
 
 func _place(s: Sprite2D, info: Dictionary, frames: int) -> void:
