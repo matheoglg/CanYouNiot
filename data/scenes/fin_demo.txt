@@ -1,5 +1,5 @@
-# Agradecimiento de la demo: sale al avanzar desde la tienda.
-# Cuando exista el nivel 2, Flow.leave_shop() llevará a su escena.
+# Agradecimiento de la demo: sale después de la historia previa al nivel 2.
+# Cuando exista el caso 2, Flow.leave_shop() llevará a su investigación.
 
 @negro 0.5
 @nota ¡Gracias por jugar a la demo! Mientras tanto, pueden compartir su feedback conmigo: 0968081539, se los agradecería mucho. | -M

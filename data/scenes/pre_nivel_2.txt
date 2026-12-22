@@ -1,0 +1,76 @@
+# Escena de historia: Pre-Nivel 2 (después de la tienda del caso 1)
+# Fuente: Google Doc "CanYouNiot?" > Escenas > Pre-Nivel 2
+# Formato: ver scripts/dialogue/dialogue_script.gd
+
+@personaje Mía = mia
+@personaje Sr. Cristian = cristian
+@personaje ??? = misterioso
+
+# --- Ilustración 1: Mía alistándose, al teléfono con Cristian ----------------
+@narracion Al día siguiente Mía llama a Don Cristian, quien contesta con alegría en su voz luego de haber descubierto quién arruinaba su dieta.
+@tarjeta 7 de abril de 2026 | 10:00 AM
+@musica vibing_over_venus 3 0
+@ambiente rain_loop 4 -30
+@fondo dormitorio 3 0.12
+
+Mía (confiada): “Buenos días Sr. Cristian, espero se encuentre bien, como pudo ver en los datos que le mandé, resulta que su dieta iba perfecta, sin embargo, la del gato no tanto.”
+Sr. Cristian (alegre): “¡Srta. Mía, le agradezco de corazón! Resulta que la vecina dejaba abierta su puerta sin querer por las noches y su gato aprovechaba para venir a la mía.”
+Sr. Cristian (triste): “Pobrecito, no debe comer mucho, la vecina no es muy adinerada, imagino que no le compra comida todos los días.”
+Mía (dubitativa): (¿No tiene dinero pero su gato tiene un chip? No entiendo a estas personas.)
+Sr. Cristian (alegre): “Espero le haya llegado el pago, realmente le agradezco, ¡tenga por seguro que la recomendaré!”
+Mía (alegre): “Fue un gusto trabajar con usted, si necesita una detective no dude en llamarme de nuevo.”
+Sr. Cristian (alegre): “¡Así lo haré!”
+Mía (aliviada): “*Cuelga el teléfono* Por fin puedo respirar, no dormí bien por hacer esto pero…”
+Mía (emocionada): “¡250 DÓLARES EN UNA NOCHE! Por fin podré tener dinero para mí misma y para pagar la renta, ¿entonces así se siente cuando te becan siendo ISE 1?”
+Mía (avergonzada): “Debería llamar a la casera y decirle que ya casi junto lo del departamento... casi. Vamos a ver cuál era su número…”
+
+@musica_fin 2.5
+@negro 2
+
+# --- Ilustración 2: la llamada del desconocido ---------------------------------
+@narracion Justo antes de salir, Mía recibe una llamada de un número desconocido y piensa “como sea otro agente de Muvistar…”
+@musica on_the_ground 3 -7
+@ambiente rain_loop 2 -24
+@fondo telefono 3 0.12
+
+???: “Buenos días Mía, ¿cómo has estado?”
+Mía (dubitativa): “No soy mucho de saludar a extraños, ¿quién habla?”
+???: “JAJAJA, parece que estás bien, me alegro.”
+Mía (enojada): “Voy a colgar.”
+???: “Me dijeron que anoche jugaste un poco a la detective.”
+Mía (sorprendida): (Eso fue hace unas horas... ¿quién se lo contó?)
+Mía (melancolica): (Y esa voz... No, imposible.)
+???: “Tengo 300 dólares listos para ser recibidos por alguien que pueda resolver un caso para mí.”
+Mía (emocionada): “(Oh bueno…) Soy todo oídos.”
+???: “Te haré un resumen rápido, ayer fue mi cumpleaños y mi familia vino a mi casa a hacerme una sorpresa, pero como sabes, en este país no se puede confiar en nadie realmente.”
+Mía (melancolica): “Qué envidia, a ti si te hicieron fiesta.”
+???: “Feliz cumpleaños atrasado por cierto.”
+Mía (sonrojada): “Gracias, ¿pero a qué quieres llegar?”
+Mía (dubitativa): (¿Sabe que mi cumpleaños ya pasó? ¿Quién es este sujeto?)
+???: “Mientras todos estaban en mi casa, la de mis padres quedó vacía. Cuando volvieron, faltaba una reliquia: el anillo con el que mi padre le propuso matrimonio a mi madre.”
+Mía (neutral): “Suena a que es algo bastante importante, sí.”
+???: “Lo es, pero lo raro es que la puerta no estaba forzada. Nada roto, nada revuelto.”
+Mía (deduciendo): (Vaya, debe ser un ladrón bastante profesional...)
+???: “Comprenderás, Mía, quiero que verifiques qué o quién fue, te enviaré lo que necesites más tarde, así que cuento contigo.”
+Mía (dubitativa): “¿Más tarde? ¿Por qué no ahora?”
+???: “¿No es obvio? Lo mejor siempre va al final.”
+Mía (sorprendida): “Ni siquiera me has dicho tu nom…”
+???: “*Cuelga*”
+Mía (aliviada): “Vaya, qué maleducada es la gente de este país… *Suspiro*”
+Mía (neutral): “Supongo que no queda de otra, trabajo es trabajo y…”
+Mía (sorprendida): “OH NO, LA LECCIÓN DE ÁLGEBRA.”
+
+@musica_fin 2.5
+@negro 2.5
+
+# --- Antes del gameplay (en negro) ----------------------------------------------
+@narracion Llega la noche y Mía está cansada, no le pregunten por la lección, eso es algo que se llevó la luz tenue de la luna.
+@narracion Un mensaje nuevo. Sin nombre, sin foto de perfil.
+
+???: “Aquí tienes el acceso a los sensores. Te diré lo que sé:”
+???: “A las 16:05 un repartidor dejó mi pastel en la casa. Le dieron un código temporal, y ese código se compartió en el grupo de la familia.”
+???: “Mis padres y mi hermana salieron a las 18:30 y volvieron a las 22:50.”
+???: “Mi primo Adrián llegó a la fiesta casi a las nueve. Por el tráfico, según él.”
+Mía (deduciendo): (Escribe como si ya supiera la respuesta.)
+Mía (confiada): “Bien, veamos qué tienes para mí, rey del misterio.”
+@ambiente_fin 2

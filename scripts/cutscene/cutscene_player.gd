@@ -115,7 +115,7 @@ func _finish() -> void:
 	tw.tween_property(_fade, "color:a", 1.0, 1.2)
 	await tw.finished
 	await _wait(0.4)
-	get_tree().change_scene_to_file(Flow.after_cutscene)
+	Flow.end_cutscene()
 
 
 # --- Comandos -------------------------------------------------------------------
