@@ -95,6 +95,16 @@ static func patch_button(text: String, prefix: String, size: Vector2) -> Button:
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 	b.add_theme_color_override("font_pressed_color", LILAC)
 	b.add_theme_color_override("font_disabled_color", Color8(140, 140, 150))
+	skin_button(b, prefix)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# el tamaño va al final: antes de los overrides el tema por defecto lo agranda
+	b.custom_minimum_size = size
+	b.size = size
+	return b
+
+
+## Cambia la textura de un patch_button (p. ej. de encendido a apagado).
+static func skin_button(b: Button, prefix: String) -> void:
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var file := prefix if state == "normal" else "%s_%s" % [prefix, state]
 		if not ResourceLoader.exists(SPRITES + file + ".png"):
@@ -105,11 +115,6 @@ static func patch_button(text: String, prefix: String, size: Vector2) -> Button:
 		sb.content_margin_top = 0
 		sb.content_margin_bottom = 2
 		b.add_theme_stylebox_override(state, sb)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	# el tamaño va al final: antes de los overrides el tema por defecto lo agranda
-	b.custom_minimum_size = size
-	b.size = size
-	return b
 
 
 ## Flecha con estados normal / hover / pulsada / desactivada.

@@ -20,6 +20,7 @@ const FIRST_OUTRO := "res://data/scenes/post_nivel_1.txt"
 var _focus_from_mouse := false
 var _toast_tween: Tween
 var _leaving := false
+var _options_menu := OptionsMenu.new()
 
 
 func _ready() -> void:
@@ -33,9 +34,12 @@ func _ready() -> void:
 		b.focus_entered.connect(_on_focus_entered.bind(b))
 	_play.pressed.connect(_on_play)
 	_continue.pressed.connect(_on_continue)
-	_options.pressed.connect(_coming_soon.bind(_options))
+	_options.pressed.connect(_on_options)
 	_credits.pressed.connect(_coming_soon.bind(_credits))
 	_quit.pressed.connect(_on_quit)
+
+	_options_menu.show_exit = false  # ya estamos en el menú principal
+	add_child(_options_menu)
 
 	_toast.visible = false
 	Music.play_menu()
@@ -75,6 +79,15 @@ func _blip() -> void:
 		_hover_sfx.play()
 
 
+func _on_options() -> void:
+	if _leaving:
+		return
+	_blip()
+	if _hat:
+		_hat.tap()
+	_options_menu.open()
+
+
 func _coming_soon(b: TextureButton) -> void:
 	_blip()
 	if _hat:
@@ -107,7 +120,7 @@ func _on_play() -> void:
 	Flow.play_level(FIRST_SCENE, FIRST_CASE, FIRST_OUTRO)
 
 
-## Vuelve a la investigación guardada.
+## Vuelve a la investigación o a la tienda guardada.
 func _on_continue() -> void:
 	if _leaving or _continue.disabled:
 		return
