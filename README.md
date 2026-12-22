@@ -6,7 +6,7 @@ IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 
 Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
-Pre-Nivel 1, investigación del caso 1, tienda y menú de opciones**.
+Pre-Nivel 1, investigación del caso 1, tienda, escenas Pre-Nivel 2 y menú de opciones**.
 
 ## Flujo al iniciar
 
@@ -121,7 +121,9 @@ se dividen solos en varias cajas.
 
 - **Retratos:** `assets/sprites/portraits/<id>_<expresión>.png`, 108×108. Se generan
   con `python import_portraits.py` desde `tools/art/ref/portraits/` (PNG de 256×256
-  llamados `Mia_Alegre.png`, `Cristian_Triste.png`, etc.).
+  llamados `Mia_Alegre.png`, `Cristian_Triste.png`, etc.). Expresiones de Mía: alegre,
+  aliviada, avergonzada, confiada, deduciendo, dubitativa, emocionada, enojada, eureka,
+  melancolica, neutral, sonrojada, sorprendida. El desconocido usa `misterioso`.
 - **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
 - **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,
@@ -173,8 +175,9 @@ descripción y comentario de Mía) están en `data/shop/tienda.json`.
   (`scenes/gameplay/office.tscn`, la misma en investigación y tienda) los muestra.
 - La posición de cada objeto en la oficina la calcula `gen_shop.py` desde
   `ref/office/objetos/` y queda en `assets/sprites/office/objects/objects.json`.
-- La flecha llama a `Flow.leave_shop()`: por ahora, agradecimiento de la demo
-  (`data/scenes/fin_demo.txt`) y menú. Ahí se conecta el nivel 2.
+- La flecha llama a `Flow.leave_shop()`: historia Pre-Nivel 2
+  (`data/scenes/pre_nivel_2.txt`), agradecimiento de la demo (`fin_demo.txt`) y menú.
+  Ahí se conecta la investigación del caso 2.
 
 ## Opciones
 
@@ -197,6 +200,9 @@ oficina están en el nodo `Office` de `investigation.tscn`.
 - Música de la escena del bus: *Night in Venice*, Kevin MacLeod
   ([incompetech.com](https://incompetech.com)).
 - Música de la escena de la garita: *Just As Soon* (autor y licencia por confirmar).
+- Música de la escena del dormitorio: *Vibing Over Venus*, Kevin MacLeod
+  ([incompetech.com](https://incompetech.com)), Creative Commons By Attribution.
+- Música de la llamada del desconocido: *On the Ground* (autor y licencia por confirmar).
 - Música de la investigación: *Cool Vibes*, *Niles Blues*, *OctoBlues* y
   *Opportunity Walks*, Kevin MacLeod ([incompetech.com](https://incompetech.com)),
   CC BY 4.0. Normalizadas a -22 LUFS.
