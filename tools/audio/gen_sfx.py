@@ -5,6 +5,7 @@ Genera:
   assets/audio/sfx/neon_off.wav      - pop tecnológico del letrero NIoT al apagarse
   assets/audio/sfx/neon_on.wav       - el mismo pop, subiendo, al encenderse
   assets/audio/sfx/neon_flicker.wav  - chisporroteo corto cuando el letrero falla
+  assets/audio/sfx/denied.wav        - zumbido de compra no disponible
   assets/audio/sfx/wrong_answer.wav  - bleep raro para una respuesta incorrecta
 
 Los demás sonidos (clic, blip, lluvia, sirena, música) son archivos reales
@@ -93,6 +94,20 @@ def wrong_answer():
     return np.concatenate(out)
 
 
+def denied():
+    """Zumbido corto y grave en dos golpes: compra no disponible."""
+    out = []
+    for sec in (0.09, 0.14):
+        tt = t(sec)
+        f = 118 * (1 - 0.12 * tt / sec)
+        ph = np.cumsum(f) / SR
+        saw = 2 * (ph % 1) - 1
+        sq = np.sign(np.sin(2 * np.pi * np.cumsum(f * 1.51) / SR))
+        env = np.minimum(1, tt * 400) * np.minimum(1, (sec - tt) * 80)
+        out += [lowpass(saw * 0.6 + sq * 0.4, 0.4) * env * 0.5, np.zeros(int(SR * 0.05))]
+    return np.concatenate(out)
+
+
 def main():
     sfx = ROOT / "assets/audio/sfx"
     write_wav(sfx / "lamp_flicker.wav", lamp_flicker())
@@ -100,6 +115,7 @@ def main():
     write_wav(sfx / "neon_on.wav", neon_pop(True))
     write_wav(sfx / "neon_flicker.wav", neon_flicker())
     write_wav(sfx / "wrong_answer.wav", wrong_answer())
+    write_wav(sfx / "denied.wav", denied())
 
 
 if __name__ == "__main__":
