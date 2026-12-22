@@ -20,6 +20,8 @@ const SILENT_DB := -50.0
 ## Segundos por cuadro de las ilustraciones animadas (si el guion no dice otro).
 @export var frame_time := 0.14
 
+const SFX_PAYMENT := preload("res://assets/audio/sfx/respuesta_correcta.wav")
+
 @onready var _bg: Sprite2D = $Background
 @onready var _bg_blend: Sprite2D = $Background/Blend
 @onready var _box: Control = $DialogueBox
@@ -81,6 +83,8 @@ func _run(cmds: Array[Dictionary]) -> void:
 				await _show_narration(cmd.arg)
 			"nota":
 				await _show_note(cmd.arg)
+			"pago":
+				await _show_payment()
 			"fondo":
 				await _show_background(cmd.args[0], _num(cmd.args, 1, 2.0),
 						_num(cmd.args, 2, frame_time), cmd.args.has("suave"))
@@ -127,6 +131,28 @@ func _show_card(arg: String) -> void:
 		card_text += " · " + _card_time.text
 	_add_history("[color=#cd95de]- %s -[/color]" % card_text)
 	await _reveal_and_wait(_card)
+
+
+## "Caso N Completado" en grande y debajo lo que se cobró (de Progress).
+func _show_payment() -> void:
+	await _box.disappear()
+	await _to_black(0.8)
+	var c := _card.duplicate() as Control
+	_card.add_sibling(c)
+	var title := c.get_node("Date") as Label
+	var pay := c.get_node("Time") as Label
+	title.text = "Caso %d Completado" % Progress.last_case
+	title.add_theme_font_size_override("font_size", 48)
+	title.add_theme_color_override("font_color", UI.CREAM)
+	title.position.y -= 14
+	pay.text = "Pago: + $%d" % Progress.last_payment
+	pay.add_theme_font_size_override("font_size", 32)
+	pay.add_theme_color_override("font_color", UI.GREEN)
+	pay.position.y += 2
+	_add_history("[color=#cd95de]- %s · %s -[/color]" % [title.text, pay.text])
+	UI.play(self, SFX_PAYMENT, -4.0)
+	await _reveal_and_wait(c)
+	c.queue_free()
 
 
 func _show_narration(text: String) -> void:
