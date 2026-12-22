@@ -146,7 +146,12 @@ def main():
     x0, y0, x1, y1 = OLD_CUP
     mask = np.zeros(base.shape[:2], np.uint8)
     mask[y0:y1, x0:x1] = 255
+    clean = base.copy()
     base = cv2.inpaint(base, mask, 6, cv2.INPAINT_TELEA)
+    # el borde de la mesa no sale bien del inpaint: se copia del tramo vecino
+    strip = clean[y0 - 8:y0 + 40, 140:174]
+    strip = np.hstack([strip, strip[:, ::-1], strip])[:, :x1 - x0]
+    base[y0 - 8:y0 + 40, x0:x1] = strip
     cafe0 = base.copy()
     place_coffee(cafe0, cafe[0])
     nx0, ny0, nx1, ny1 = NEW_CUP
