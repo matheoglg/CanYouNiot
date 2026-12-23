@@ -6,7 +6,9 @@ IoT para encontrar lo que no cuadra. Pixel art, estilo noir.
 El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 
 Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
-Pre-Nivel 1, investigación del caso 1, tienda, escenas Pre-Nivel 2 y menú de opciones**.
+Pre-Nivel 1, investigación del caso 1, tienda, escenas Pre-Nivel 2, investigación del
+caso 2 y menú de opciones**. Falta la escena final del caso 2 (`post_nivel_2.txt` solo
+muestra el pago).
 
 ## Flujo al iniciar
 
@@ -96,7 +98,7 @@ y ya no corras su generador (si no, se sobrescribe).
 ## Escenas de historia
 
 Cada escena es un guion de texto en `data/scenes/`. "Jugar" reproduce
-`pre_nivel_1.txt` y al terminar vuelve al menú.
+`pre_nivel_1.txt` y al terminar empieza el caso 1.
 
 ```
 @personaje Mía = mia                 nombre visible = id del retrato
@@ -128,32 +130,38 @@ se dividen solos en varias cajas.
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
 - **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,
   lo completan). Mantener Ctrl avanza rápido. Rueda arriba o H abren el historial.
+  La rueda de opciones (o Esc) deja salir a mitad de escena; "Continuar" la retoma en
+  la misma línea.
 - **Al exportar el juego**, agrega `*.txt, *.json` en *Export → Resources → Filters to
   export non-resource files*, o los guiones y datos no se incluyen.
 
 ## Investigación (gameplay)
 
 `scenes/gameplay/investigation.tscn` carga el caso que indique `Flow`.
-`Flow.play_level(guion, caso, guion_final)` reproduce la escena de historia, luego
-el caso y, al resolverlo, la escena final, el pago y la tienda.
+`Flow.LEVELS` lista los niveles (historia previa, caso y escena final);
+`Flow.play_level(i)` reproduce la historia, luego el caso y, al resolverlo, la escena
+final, el pago y la tienda. Para agregar un nivel basta con sumarlo a la lista.
 
-Al entrar suena la radio policial en negro (clic la salta); después los paneles
-llegan uno a uno y empieza la música en orden aleatorio.
+Al entrar suena la radio policial en negro (clic la salta), con una onda rosa que sigue
+la voz en vivo: `RadioWave` lee el analizador del bus `Radio`, así que sirve con
+cualquier audio. Después los paneles llegan uno a uno y empieza la música en orden
+aleatorio.
 
 | Zona | Qué hace |
 |---|---|
 | Header | Rueda: abre el menú de opciones. Botón para silenciar la música (es el mismo volumen del slider). Caso y estado de Mía |
 | Mapa | Plano con puertas, ventanas y muebles; clic en un sensor lo abre en el visor. Orbe gris = sin revisar, cian = viéndolo, morado = revisado |
-| Visor | Registros del sensor. Clic (o ↑/↓) elige una línea, flechas (o ←/→) cambian de página. "Marcar como pista" (o Enter / doble clic) la guarda; en una línea ya marcada el botón dice "Quitar pista" |
+| Visor | Registros del sensor. En las listas, las flechas ▲▼ (o ↑/↓, la rueda o un clic) eligen el registro y la página cambia sola (←/→ saltan de página). En la humedad, las flechas ◀▶ o un clic en la curva cambian de lectura. "Marcar como pista" (o Enter / doble clic) la guarda; en una línea ya marcada el botón dice "Quitar pista" |
 | Timeline | Pistas en orden de hora; las flechas mueven el carrusel. Clic en una pista: descripción breve y opción de quitarla |
 | Libreta | Pistas a la izquierda (con páginas). A la derecha, las preguntas de una en una: sus opciones aparecen al marcar las pistas que las respaldan. Correcta = verde, incorrecta = roja. "Concluir caso" se activa con todas respondidas |
 | Oficina | Clic en la taza (sorbo), los tuppers o el letrero; Mía teclea, usa el mouse y dice frases cada cierto rato |
 
-"Continuar" en el menú vuelve a la investigación o a la tienda guardada
+"Continuar" en el menú vuelve a la escena, la investigación o la tienda guardada
 (`user://save.json`), con pistas, respuestas, dinero y objetos. "Jugar" empieza de cero.
 
 ### Formato de un caso (`data/cases/*.json`)
 
+- `radio` (opcional): audio de la locutora antes del caso; sin él suena `radiopol.wav`.
 - `mapa.cuartos`: `{id, nombre, rect: [x, y, ancho, alto]}` en un plano de 175×103.
 - `mapa.puertas`: `{x, y, largo, eje: "h"|"v", abre: 1|-1}`; opcionales `arco`
   (hueco sin hoja), `principal` (marco grueso) y `gatera`.
@@ -161,7 +169,10 @@ llegan uno a uno y empieza la música en orden aleatorio.
 - `mapa.muebles`: `{tipo, rect}`; tipos: `cama`, `sofa`, `mesa`, `meson`, `velador`,
   `lavadora`, `inodoro`, `ducha`, `tv`, `tapete`.
 - `sensores`: `{id, codigo, tipo, nombre, icono, pos, eventos}`; cada evento es
-  `{fecha, hora, texto, detalle}` y, si alguna opción lo usa, un `id`.
+  `{fecha, hora, texto, detalle}` y, si alguna opción lo usa, un `id`. Una fecha de otro
+  año se escribe completa (`14/02/2022`).
+- `vista` del sensor (opcional): `red` muestra Wi-Fi y la `ip` de cada evento, en naranja
+  si `conocido` es `false`; `medidor` muestra gota, número y curva con el `valor` (0-99).
 - `preguntas`: `{texto, opciones}`; cada opción es `{texto, pistas: [id de evento],
   correcta}`. La opción aparece cuando cualquiera de sus pistas está marcada.
 
@@ -175,9 +186,8 @@ descripción y comentario de Mía) están en `data/shop/tienda.json`.
   (`scenes/gameplay/office.tscn`, la misma en investigación y tienda) los muestra.
 - La posición de cada objeto en la oficina la calcula `gen_shop.py` desde
   `ref/office/objetos/` y queda en `assets/sprites/office/objects/objects.json`.
-- La flecha llama a `Flow.leave_shop()`: historia Pre-Nivel 2
-  (`data/scenes/pre_nivel_2.txt`), agradecimiento de la demo (`fin_demo.txt`) y menú.
-  Ahí se conecta la investigación del caso 2.
+- La flecha llama a `Flow.leave_shop()`: sigue el nivel después del último resuelto o,
+  si no hay más, el agradecimiento de la demo (`fin_demo.txt`) y el menú.
 
 ## Opciones
 
