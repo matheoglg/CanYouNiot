@@ -128,6 +128,8 @@ se dividen solos en varias cajas.
   melancolica, neutral, sonrojada, sorprendida. El desconocido usa `misterioso`.
 - **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
+  Si es una cuadrícula de cuadros de 1024×576 la deja tal cual y la escena la muestra a
+  la resolución de la ventana.
 - **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,
   lo completan). Mantener Ctrl avanza rápido. Rueda arriba o H abren el historial.
   La rueda de opciones (o Esc) deja salir a mitad de escena; "Continuar" la retoma en
@@ -209,14 +211,16 @@ oficina están en el nodo `Office` de `investigation.tscn`.
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Música de la escena del bus: *Night in Venice*, Kevin MacLeod
   ([incompetech.com](https://incompetech.com)).
-- Música de la escena de la garita: *Just As Soon* (autor y licencia por confirmar).
+- Música de la escena de la garita: *Just As Soon*, Kevin MacLeod
+  ([incompetech.com](https://incompetech.com)), CC BY 4.0.
 - Música de la escena del dormitorio: *Vibing Over Venus*, Kevin MacLeod
   ([incompetech.com](https://incompetech.com)), Creative Commons By Attribution.
-- Música de la llamada del desconocido: *On the Ground* (autor y licencia por confirmar).
+- Música de la llamada del desconocido: *On the Ground*, Kevin MacLeod
+  ([incompetech.com](https://incompetech.com)), CC BY 4.0.
 - Música de la investigación: *Cool Vibes*, *Niles Blues*, *OctoBlues* y
   *Opportunity Walks*, Kevin MacLeod ([incompetech.com](https://incompetech.com)),
   CC BY 4.0. Normalizadas a -22 LUFS.
-- Radio policial y efectos de la libreta, el lápiz, los sensores y las respuestas:
-  autor y licencia por confirmar.
+- Efectos de sonido: CC0 (dominio público).
+- Radio policial: sin autor que acreditar.
 - Fuente **Tiny5** (The Tiny5 Project Authors), SIL Open Font License 1.1
   (`assets/fonts/tiny5_OFL.txt`).
