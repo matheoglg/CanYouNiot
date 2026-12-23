@@ -43,7 +43,7 @@ static func parse(source: String, origin := "guion") -> Array[Dictionary]:
 			var space := line.find(" ")
 			var cmd := line.substr(1, space - 1 if space > 0 else -1).strip_edges()
 			var arg := line.substr(space + 1).strip_edges() if space > 0 else ""
-			cmds.append({"type": cmd, "arg": arg, "args": arg.split(" ", false), "line": number})
+			cmds.append({"type": cmd, "arg": _plain(arg), "args": arg.split(" ", false), "line": number})
 			continue
 		var m := line_re.search(line)
 		if m == null:
@@ -53,7 +53,7 @@ static func parse(source: String, origin := "guion") -> Array[Dictionary]:
 			"type": "linea",
 			"name": m.get_string("name").strip_edges(),
 			"expr": m.get_string("expr").strip_edges().to_lower(),
-			"text": _strip_quotes(m.get_string("text").strip_edges()),
+			"text": _plain(_strip_quotes(m.get_string("text").strip_edges())),
 			"line": number,
 		})
 	return cmds
@@ -63,4 +63,11 @@ static func _strip_quotes(text: String) -> String:
 	for pair in [["“", "”"], ["\"", "\""]]:
 		if text.begins_with(pair[0]) and text.ends_with(pair[1]) and text.length() > 1:
 			return text.substr(1, text.length() - 2).strip_edges()
+	return text
+
+
+## m5x7 no tiene comillas curvas ni rayas largas: se cambian por las rectas.
+static func _plain(text: String) -> String:
+	for pair in [["“", "\""], ["”", "\""], ["‘", "'"], ["’", "'"], ["—", "-"], ["–", "-"]]:
+		text = text.replace(pair[0], pair[1])
 	return text
