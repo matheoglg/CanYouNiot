@@ -101,7 +101,7 @@
 				{"fecha": "06/04", "hora": "20:13", "texto": "CEL-ADRIÁN CONECTADO", "detalle": "La red reconoce el celular de Adrián y lo conecta solo.", "id": "rou_adrian", "ip": "192.168.1.27"},
 				{"fecha": "06/04", "hora": "20:21", "texto": "CEL-ADRIÁN DESCONECTADO", "detalle": "El celular de Adrián se aleja de la casa.", "ip": "192.168.1.27"},
 				{"fecha": "06/04", "hora": "22:49", "texto": "CEL-PAPÁ CONECTADO", "detalle": "La familia vuelve de la fiesta.", "ip": "192.168.1.10"},
-				{"fecha": "14/02/2022", "hora": "19:40", "texto": "CEL-MÍA · ÚLTIMA CONEXIÓN 14/02", "detalle": "Un celular guardado en la red que no se conecta desde hace 4 años.", "ip": "192.168.1.33"}
+				{"fecha": "14/02/2022", "hora": "19:40", "texto": "CEL-MÍA · ÚLTIMA CONEXIÓN 14/02", "detalle": "... ¿He estado antes en esta casa? ¿Qué hace mi celular aquí?", "ip": "192.168.1.33"}
 			]
 		},
 		{
