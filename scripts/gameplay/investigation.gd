@@ -7,7 +7,8 @@ extends Control
 ## la música en aleatorio. Al resolver el caso sigue la escena final.
 
 const DEFAULT_CASE := "res://data/cases/caso_01.json"
-const SFX_RADIO := preload("res://assets/audio/sfx/radiopol.wav")
+## Audio de la locutora si el caso no indica otro en "radio".
+const DEFAULT_RADIO := "res://assets/audio/sfx/radiopol.wav"
 const SFX_SENSOR := preload("res://assets/audio/sfx/clic_sensor.wav")
 const SFX_PENCIL := preload("res://assets/audio/sfx/pencil_writing.wav")
 const SFX_UNMARK := preload("res://assets/audio/sfx/hover_blip.wav")
@@ -23,6 +24,7 @@ const SFX_SOLVED := preload("res://assets/audio/sfx/caso_concluido.wav")
 @onready var _settings: CanvasLayer = $OptionsMenu
 @onready var _fade: ColorRect = $FadeLayer/Fade
 @onready var _radio_label: Label = $FadeLayer/Radio
+@onready var _wave: RadioWave = $FadeLayer/RadioWave
 @onready var _stamp: Label = $FadeLayer/Stamp
 @onready var _band: ColorRect = $FadeLayer/Band
 
@@ -76,23 +78,26 @@ func _ready() -> void:
 
 # --- Entrada al nivel -------------------------------------------------------------
 
-## La radio policial suena en negro. Clic, Enter o Esc la saltan.
+## La radio policial suena en negro, con su onda en el centro. Clic, Enter o Esc la saltan.
 func _play_radio() -> void:
 	_radio = AudioStreamPlayer.new()
-	_radio.stream = SFX_RADIO
-	_radio.bus = &"SFX"
+	_radio.stream = load(_case.info.get("radio", DEFAULT_RADIO))
+	_radio.bus = RadioWave.BUS   # pasa por SFX; la onda lee su espectro
 	add_child(_radio)
 	var blink := create_tween().set_loops()
 	blink.tween_property(_radio_label, "modulate:a", 0.25, 0.6)
 	blink.tween_property(_radio_label, "modulate:a", 1.0, 0.6)
 	await get_tree().create_timer(0.6).timeout
+	_wave.start()
 	_radio.play()
 	await _radio.finished
 	blink.kill()
-	var tw := create_tween()
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_wave, "modulate:a", 0.0, 0.3)
 	tw.tween_property(_radio_label, "modulate:a", 0.0, 0.3)
 	await tw.finished
 	_radio_label.visible = false
+	_wave.stop()
 	_radio.queue_free()
 	_radio = null
 

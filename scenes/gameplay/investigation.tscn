@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/gameplay/panel_office.png" id="p5"]
 [ext_resource type="Script" path="res://scripts/gameplay/clue_popup.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/menu/options_menu.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/gameplay/radio_wave.gd" id="wave"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay/office.tscn" id="office"]
 [ext_resource type="Script" path="res://scripts/gameplay/header.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/gameplay/sensor_viewer.gd" id="4"]
@@ -175,3 +176,14 @@ theme_override_colors/font_color = Color(0.886, 0.345, 0.384, 1)
 theme_override_fonts/font = ExtResource("15")
 theme_override_font_sizes/font_size = 16
 text = "RADIO POLICIAL..."
+
+[node name="RadioWave" type="Control" parent="FadeLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 160.0
+offset_top = 110.0
+offset_right = 480.0
+offset_bottom = 250.0
+mouse_filter = 2
+script = ExtResource("wave")
