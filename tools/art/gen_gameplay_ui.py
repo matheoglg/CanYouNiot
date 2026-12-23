@@ -279,6 +279,73 @@ def battery():
     return img
 
 
+def wifi():
+    img = Image.new("RGBA", (15, 11), CLEAR)
+    d = ImageDraw.Draw(img)
+    for r, c in ((7, CYAN_DARK), (4, CYAN)):
+        d.arc([7 - r, 9 - r, 7 + r, 9 + r], 215, 325, fill=c)
+        d.arc([7 - r, 8 - r, 7 + r, 8 + r], 215, 325, fill=c)
+    d.rectangle([6, 8, 8, 9], fill=CYAN_LIGHT)
+    return img
+
+
+def drop(full):
+    """Gota del medidor de humedad: vacía o llena (la escena recorta la llena)."""
+    w, h = 32, 50
+    img = Image.new("RGBA", (w, h), CLEAR)
+    d = ImageDraw.Draw(img)
+
+    def shape(k, color):
+        for y in range(k, h - k):
+            if y < 30:
+                half = max(0.0, (y - k) / (30 - k)) ** 1.35 * (15 - k)
+            else:
+                half = (max(0, 1 - ((y - 33) / (16.0 - k)) ** 2)) ** 0.5 * (15.5 - k)
+            if half > 0.2:
+                d.line([round(15.5 - half), y, round(15.5 + half), y], fill=color)
+
+    shape(0, PURPLE)
+    shape(1, CYAN)
+    shape(3, CYAN if full else (16, 18, 36, 255))
+    if full:
+        d.rectangle([9, 34, 10, 38], fill=CYAN_LIGHT)
+        d.rectangle([11, 40, 12, 41], fill=CYAN_LIGHT)
+    return img
+
+
+def seven_segment():
+    """Dígitos 0-9 de 7 segmentos (27x46 c/u) con los segmentos apagados."""
+    w, h, t = 27, 46, 5
+    on, off, halo = (214, 240, 248, 255), (42, 36, 68, 255), (86, 169, 196, 70)
+    m, r, b = h // 2, w - 1, h - 1
+
+    def hor(y):
+        return [(4, y), (6, y - 2), (r - 6, y - 2), (r - 4, y), (r - 6, y + 2), (6, y + 2)]
+
+    def ver(x, y0, y1):
+        return [(x, y0), (x + 2, y0 + 2), (x + 2, y1 - 2), (x, y1), (x - 2, y1 - 2), (x - 2, y0 + 2)]
+
+    seg = {"a": hor(3), "g": hor(m), "d": hor(b - 3),
+           "f": ver(3, 4, m - 1), "b": ver(r - 3, 4, m - 1),
+           "e": ver(3, m + 1, b - 4), "c": ver(r - 3, m + 1, b - 4)}
+    lit = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"]
+    sheet = Image.new("RGBA", (w * 10, h), CLEAR)
+    for n, on_segs in enumerate(lit):
+        img = Image.new("RGBA", (w, h), CLEAR)
+        d = ImageDraw.Draw(img)
+        for k, pts in seg.items():
+            if k not in on_segs:
+                d.polygon(pts, fill=off)
+        for k in on_segs:
+            d.polygon(seg[k], fill=on)
+        a = np.array(img)
+        m_on = (a[..., 0] == on[0]).astype(np.uint8)
+        ring = (cv2.dilate(m_on, np.ones((3, 3), np.uint8)) > 0) & (a[..., 3] == 0)
+        a[ring] = halo
+        sheet.paste(Image.fromarray(a), (n * w, 0))
+    return sheet
+
+
 def close_btn(color):
     img = Image.new("RGBA", (13, 13), CLEAR)
     d = ImageDraw.Draw(img)
@@ -294,6 +361,8 @@ def from_ref(name, box, size):
     """Recorta un icono de referencia y lo reduce a size px con contorno."""
     im = cv2.imread(str(REF / f"{name}.png"), cv2.IMREAD_UNCHANGED)
     x, y, w, h = box
+    for ex, ey, ew, eh in ERASE.get(name, []):
+        im[ey:ey + eh, ex:ex + ew] = 0
     crop = im[y:y + h, x:x + w]
     s = (size - 2) / max(w, h)
     small = cv2.resize(crop, (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA)
@@ -306,11 +375,21 @@ def from_ref(name, box, size):
     return img_outline(Image.fromarray(rgba))
 
 
+# ondas laterales que a 18 px solo ensucian el icono (x, y, ancho, alto)
+ERASE = {
+    "icono_router": [(270, 360, 81, 135), (673, 360, 81, 135)],
+    "icono_humedad": [(545, 370, 90, 100), (305, 355, 70, 105)],
+}
+
 ICONS = {
     "nevera": ("icono_nevera", (156, 368, 236, 300)),
     "nevera_abierta": ("icono_nevera", (564, 360, 357, 308)),
     "pir": ("icono_pir", (42, 57, 333, 372)),
-    "cerradura": ("icono_cerradura", (0, 275, 363, 474)),
+    "contacto": ("icono_cerradura", (0, 275, 363, 474)),
+    "cerradura": ("icono_cerradura_inteligente", (336, 200, 425, 624)),
+    "joyero": ("icono_joyero", (336, 295, 352, 434)),
+    "router": ("icono_router", (328, 312, 368, 400)),
+    "humedad": ("icono_humedad", (336, 312, 352, 400)),
     "gatera": ("icono_gatera", (351, 313, 402, 388)),
 }
 
@@ -333,6 +412,14 @@ def main():
         save(arrow(side, CYAN_LIGHT, (230, 248, 255, 255), CYAN), f"arrow_{side}_hover.png", OUT)
         save(arrow(side, LILAC, (240, 210, 250, 255), PURPLE), f"arrow_{side}_pressed.png", OUT)
         save(arrow(side, GRAY_DARK, GRAY, OUTLINE), f"arrow_{side}_disabled.png", OUT)
+        turned = "up" if side == "left" else "down"
+        for suffix in ("", "_hover", "_pressed", "_disabled"):
+            img = Image.open(OUT / f"arrow_{side}{suffix}.png").transpose(Image.Transpose.ROTATE_270)
+            save(img, f"arrow_{turned}{suffix}.png", OUT)
+    save(wifi(), "wifi.png", OUT)
+    save(drop(False), "drop_empty.png", OUT)
+    save(drop(True), "drop_full.png", OUT)
+    save(seven_segment(), "digits.png", OUT)
     save(gear((168, 176, 204, 255), GRAY_DARK), "gear.png", OUT)
     save(gear((214, 222, 240, 255), GRAY), "gear_hover.png", OUT)
     save(speaker(True, (168, 176, 204, 255), GRAY_DARK), "sound_on.png", OUT)
