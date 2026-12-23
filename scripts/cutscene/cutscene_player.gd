@@ -5,6 +5,8 @@ extends Node2D
 ##
 ## Controles: clic / Espacio / Enter avanza (si el texto se está escribiendo,
 ## lo completa). Mantener Ctrl avanza rápido. Rueda arriba o H abre el historial.
+## La rueda de opciones (o Esc) permite salir: "Continuar" retoma la escena en
+## la misma línea.
 
 signal _advanced
 
@@ -37,7 +39,14 @@ const SFX_PAYMENT := preload("res://assets/audio/sfx/respuesta_correcta.wav")
 @onready var _clic: AudioStreamPlayer = $ClicSfx
 @onready var _fade: ColorRect = $FadeLayer/Fade
 
+## Instrucciones que esperan al jugador: por una de ellas se retoma la escena.
+const STOPS := ["tarjeta", "narracion", "nota", "pago", "linea"]
+
 var _signature: Label = null
+var _line := 0                 # instrucción actual del guion
+var _leaving := false
+var _buttons: Control
+var _options := OptionsMenu.new()
 var _characters := {}          # nombre visible → id de retrato
 var _last_expr := {}           # id → última expresión usada
 var _waiting := false
@@ -63,6 +72,7 @@ func _ready() -> void:
 	var tw := create_tween()
 	tw.tween_interval(5.0)
 	tw.tween_property(_controls_hint, "modulate:a", 0.0, 1.5)
+	_build_buttons()
 	var path := Flow.cutscene_script if not Flow.cutscene_script.is_empty() else default_script
 	_run(DialogueScript.load_file(path))
 
@@ -70,9 +80,14 @@ func _ready() -> void:
 # --- Bucle principal ------------------------------------------------------------
 
 func _run(cmds: Array[Dictionary]) -> void:
-	for cmd in cmds:
-		if not is_inside_tree():
+	var from := clampi(Flow.cutscene_line, 0, cmds.size())
+	await _catch_up(cmds, from)
+	for i in range(from, cmds.size()):
+		if not is_inside_tree() or _leaving:
 			return
+		var cmd := cmds[i]
+		if cmd.type in STOPS:
+			_line = i
 		match cmd.type:
 			"personaje":
 				var parts: PackedStringArray = cmd.arg.split("=")
@@ -107,7 +122,84 @@ func _run(cmds: Array[Dictionary]) -> void:
 	await _finish()
 
 
+## Al retomar una escena: deja puestos los personajes, la ilustración, la
+## música y el ambiente que había en esa línea, sin repetir lo anterior.
+func _catch_up(cmds: Array[Dictionary], to: int) -> void:
+	var bg := {}
+	var music := {}
+	var ambient := {}
+	for i in to:
+		var cmd := cmds[i]
+		match cmd.type:
+			"personaje":
+				var parts: PackedStringArray = cmd.arg.split("=")
+				_characters[parts[0].strip_edges()] = parts[1].strip_edges()
+			"fondo":
+				bg = cmd
+			"negro", "tarjeta", "narracion", "nota", "pago":
+				bg = {}
+			"musica":
+				music = cmd
+			"musica_fin":
+				music = {}
+			"ambiente":
+				ambient = cmd
+			"ambiente_fin":
+				ambient = {}
+			"linea":
+				_add_history("[color=#cd95de]%s:[/color] %s" % [cmd.name, _escape(cmd.text)])
+				if not cmd.expr.is_empty():
+					_last_expr[_characters.get(cmd.name, cmd.name.to_lower())] = cmd.expr
+	if not music.is_empty():
+		Music.play(MUSIC_DIR % music.args[0], 1.5, _num(music.args, 2, 0.0))
+	if not ambient.is_empty():
+		_play_ambient(ambient.args[0], 1.5, _num(ambient.args, 2, 0.0))
+	if not bg.is_empty():
+		await _show_background(bg.args[0], 1.0, _num(bg.args, 2, frame_time), bg.args.has("suave"))
+
+
+# --- Opciones y salida ------------------------------------------------------------
+
+func _build_buttons() -> void:
+	_buttons = UI.panel(Vector2(63, 24))
+	_buttons.position = Vector2(6, 6)
+	_buttons.modulate.a = 0.85
+	_buttons.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_buttons)
+	move_child(_buttons, _controls_hint.get_index())
+	var b := SystemButtons.new()
+	b.position = Vector2(8, 4)
+	b.settings_requested.connect(_open_options)
+	_buttons.add_child(b)
+	add_child(_options)
+	_options.exit_confirmed.connect(_save_and_exit)
+	_options.closed.connect(func(): _box.process_mode = Node.PROCESS_MODE_INHERIT)
+
+
+func _open_options() -> void:
+	if not _leaving:
+		_box.process_mode = Node.PROCESS_MODE_DISABLED   # el diálogo espera
+		_options.open()
+
+
+func _save_and_exit() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	Flow.save_scene(_line)
+	_options.close()
+	Music.stop(0.9)
+	_stop_ambient(0.9)
+	_box.stop_typing_sound()
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.9)
+	await tw.finished
+	get_tree().change_scene_to_file(Flow.MAIN_MENU)
+
+
 func _finish() -> void:
+	_leaving = true   # ya no se puede salir a mitad del cambio de escena
+	_buttons.visible = false
 	await _box.disappear(0.3)
 	Music.stop(1.5)
 	_stop_ambient(1.5)
@@ -292,7 +384,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _history.visible:
+	if _history.visible or _options.is_open() or _leaving:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_open_options()
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
@@ -349,7 +445,8 @@ func _wait(sec: float) -> void:
 
 
 func _skipping() -> bool:
-	return Input.is_key_pressed(KEY_CTRL) and not _history.visible
+	return Input.is_key_pressed(KEY_CTRL) and not _history.visible and not _options.is_open() \
+			and (not _leaving or not _buttons.visible)
 
 
 ## Duración de una transición (mucho más corta mientras se mantiene Ctrl).
