@@ -21,6 +21,7 @@ const INK_RED := Color8(168, 62, 74)
 const INK_FADED := Color8(158, 146, 130)
 const INK_GREEN := Color8(46, 128, 70)
 const INK_GRAY := Color8(150, 144, 136)
+const ORANGE := Color8(240, 168, 88)
 const GREEN := Color8(110, 200, 120)
 
 
@@ -129,7 +130,20 @@ static func arrow(side: String) -> TextureButton:
 	return b
 
 
-## "05/04" + "23:20" -> "04-05 23:20", para ordenar cronológicamente.
+## La misma flecha con una zona de clic más grande que el dibujo.
+static func big_arrow(side: String) -> TextureButton:
+	var b := arrow(side)
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+	b.custom_minimum_size = Vector2(23, 21)
+	b.size = b.custom_minimum_size
+	return b
+
+
+## "05/04" + "23:20" -> "2026-04-05 23:20", para ordenar cronológicamente.
+## Una fecha de otro año se escribe completa: "14/02/2022".
 static func sort_key(fecha: String, hora: String) -> String:
 	var p := fecha.split("/")
-	return "%s-%s %s" % [p[1], p[0], hora] if p.size() == 2 else fecha + hora
+	if p.size() < 2:
+		return fecha + hora
+	return "%s-%s-%s %s" % [p[2] if p.size() > 2 else "2026", p[1], p[0], hora]

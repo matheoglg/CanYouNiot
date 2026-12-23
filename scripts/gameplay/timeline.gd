@@ -115,7 +115,9 @@ func _make_card(clue: Dictionary) -> Control:
 	icon.position = Vector2((CARD.x - 18) / 2, 3)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(icon)
-	var t := UI.label(clue.hora, UI.CREAM, Vector2(0, 20))
+	# una pista de otro año muestra el año en lugar de la hora
+	var day: PackedStringArray = clue.fecha.split("/")
+	var t := UI.label(day[2] if day.size() > 2 else clue.hora, UI.CREAM, Vector2(0, 20))
 	t.size = Vector2(CARD.x, 13)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(t)

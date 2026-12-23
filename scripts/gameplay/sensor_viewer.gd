@@ -1,7 +1,12 @@
 extends Control
 ## Pantalla central: registros del sensor elegido en el mapa.
-## Se elige una línea con clic (o ↑/↓) y se pasa de página con las flechas
-## (o ←/→). "Marcar como pista" la manda a la libreta y al timeline.
+## "Marcar como pista" manda el registro elegido a la libreta y al timeline.
+##
+## Hay tres vistas, según "vista" en el JSON del sensor:
+##   lista (por defecto)  registros en filas; las flechas ▲▼ (o ↑/↓, la rueda
+##                        o un clic) eligen cuál, y la página cambia sola
+##   red                  igual, con el estado y la IP de cada dispositivo
+##   medidor              una lectura a la vez con su curva; flechas ◀▶
 
 signal mark_requested(sensor_id: String, index: int)
 signal unmark_requested(sensor_id: String, index: int)
@@ -9,6 +14,7 @@ signal notebook_requested
 
 const ROWS := 8
 const ROW_H := 18
+const SFX_STEP := preload("res://assets/audio/sfx/hover_blip.wav")
 const DEVICE_RECT := Rect2(50, 24, 333, 190)
 
 var _case: CaseData
@@ -22,10 +28,11 @@ var _device: NinePatchRect
 var _clock: Label
 var _page_label: Label
 var _rows: Array[Control] = []
+var _gauge: GaugeView
+var _status_icon: TextureRect
 var _placeholder: Label
 var _mark: Button
-var _prev: TextureButton
-var _next: TextureButton
+var _arrows := {}               # "up", "down", "left", "right" -> TextureButton
 var _notebook: TextureButton
 var _badge: NinePatchRect
 var _badge_label: Label
@@ -70,10 +77,10 @@ func _ready() -> void:
 	_page_label.size = Vector2(DEVICE_RECT.size.x - 36, 13)
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_device.add_child(_page_label)
-	var battery := TextureRect.new()
-	battery.texture = UI.tex("battery")
-	battery.position = Vector2(DEVICE_RECT.size.x - 25, 10)
-	_device.add_child(battery)
+	_status_icon = TextureRect.new()
+	_status_icon.texture = UI.tex("battery")
+	_status_icon.position = Vector2(DEVICE_RECT.size.x - 25, 10)
+	_device.add_child(_status_icon)
 	var divider := ColorRect.new()
 	divider.color = UI.CYAN_DARK
 	divider.position = Vector2(8, 23)
@@ -82,6 +89,14 @@ func _ready() -> void:
 
 	for i in ROWS:
 		_rows.append(_make_row(i))
+
+	_gauge = GaugeView.new()
+	_gauge.position = Vector2(8, 26)
+	_gauge.size = Vector2(DEVICE_RECT.size.x - 16, 156)
+	_gauge.picked.connect(func(i: int):
+		UI.play(self, SFX_STEP, -8.0)
+		_select(i))
+	_device.add_child(_gauge)
 
 	_placeholder = UI.label("SELECCIONA UN SENSOR EN EL MAPA", UI.DIM)
 	_placeholder.size = Vector2(DEVICE_RECT.size.x, 13)
@@ -95,14 +110,16 @@ func _ready() -> void:
 	_mark.pressed.connect(_on_mark)
 	add_child(_mark)
 	_mark.reset_size()
-	_prev = UI.arrow("left")
-	_prev.position = _mark.position + Vector2(-16, 3)
-	_prev.pressed.connect(_turn.bind(-1))
-	add_child(_prev)
-	_next = UI.arrow("right")
-	_next.position = _mark.position + Vector2(125, 3)
-	_next.pressed.connect(_turn.bind(1))
-	add_child(_next)
+	# un par de flechas por orientación; se muestra el de la vista actual
+	for side: String in ["up", "down", "left", "right"]:
+		var b := UI.big_arrow(side)
+		b.pressed.connect(_step.bind(-1 if side in ["up", "left"] else 1))
+		add_child(b)
+		_arrows[side] = b
+	_arrows.up.position = Vector2(DEVICE_RECT.end.x + 6, DEVICE_RECT.get_center().y - 23)
+	_arrows.down.position = Vector2(DEVICE_RECT.end.x + 6, DEVICE_RECT.get_center().y + 3)
+	_arrows.left.position = _mark.position + Vector2(-27, -2)
+	_arrows.right.position = _mark.position + Vector2(122, -2)
 	_refresh()
 
 
@@ -139,8 +156,15 @@ func bump_notebook() -> void:
 func show_sensor(id: String) -> void:
 	_sensor = _case.sensor(id)
 	_page = 0
-	_selected = -1
+	# el medidor siempre muestra una lectura; las listas esperan a que se elija
+	_selected = 0 if _view() == "medidor" else -1
+	if _view() == "medidor":
+		_gauge.setup(_events(), func(i: int) -> bool: return _is_marked.call(id, i))
 	_refresh()
+
+
+func _view() -> String:
+	return _sensor.get("vista", "lista")
 
 
 func _make_row(i: int) -> Control:
@@ -166,6 +190,11 @@ func _make_row(i: int) -> Control:
 	var txt := UI.label("", UI.CREAM, Vector2(54, 1))
 	txt.name = "Text"
 	row.add_child(txt)
+	var ip := UI.label("", UI.CYAN, Vector2(row.size.x - 86, 1))
+	ip.name = "Ip"
+	ip.size = Vector2(80, 13)
+	ip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(ip)
 	row.gui_input.connect(_on_row_input.bind(i))
 	row.mouse_entered.connect(_paint_rows)
 	row.mouse_exited.connect(_paint_rows)
@@ -189,22 +218,37 @@ func _refresh() -> void:
 				UI.CYAN.to_html(false), _sensor.nombre]
 	else:
 		_title.text = "[color=#%s]SIN SENSOR[/color]" % UI.DIM.to_html(false)
-	_page_label.text = "PÁG %d/%d" % [_page + 1, _pages()] if has else ""
+	var gauge := _view() == "medidor"
+	_gauge.visible = has and gauge
+	_status_icon.texture = UI.tex("wifi" if _view() == "red" else "battery")
+	_page_label.text = ""
+	if has:
+		_page_label.text = "%d/%d" % [_selected + 1, _events().size()] if gauge \
+				else "PÁG %d/%d" % [_page + 1, _pages()]
 	var evs := _events()
 	for i in ROWS:
 		var idx := _page * ROWS + i
 		var row := _rows[i]
-		row.visible = has and idx < evs.size()
+		row.visible = has and not gauge and idx < evs.size()
 		if row.visible:
-			(row.get_node("Time") as Label).text = "[%s]" % evs[idx].hora
+			# un registro de otro año muestra el año en lugar de la hora
+			var day: PackedStringArray = evs[idx].fecha.split("/")
+			(row.get_node("Time") as Label).text = "[%s]" % (day[2] if day.size() > 2 else evs[idx].hora)
 			(row.get_node("Text") as Label).text = evs[idx].texto
+			(row.get_node("Ip") as Label).text = evs[idx].get("ip", "")
+	if gauge and has:
+		_gauge.show_reading(_selected)
 	var sel: Dictionary = evs[_selected] if _selected >= 0 and _selected < evs.size() else {}
 	if sel.is_empty():
 		_clock.text = evs[0].fecha + " · --:--" if has and not evs.is_empty() else ""
 	else:
 		_clock.text = "%s · %s" % [sel.fecha, sel.hora]
-	_prev.disabled = not has or _page == 0
-	_next.disabled = not has or _page >= _pages() - 1
+	for side: String in _arrows:
+		var b: TextureButton = _arrows[side]
+		b.visible = has and (side in ["left", "right"]) == gauge
+		b.disabled = _selected == 0 if side in ["up", "left"] else _selected >= evs.size() - 1
+		b.mouse_default_cursor_shape = Control.CURSOR_ARROW if b.disabled \
+				else Control.CURSOR_POINTING_HAND
 	_paint_rows()
 	_update_button()
 
@@ -223,10 +267,17 @@ func _paint_rows() -> void:
 		else:
 			bg.color = Color(0, 0, 0, 0)
 		row.get_node("Pin").visible = marked
-		(row.get_node("Text") as Label).add_theme_color_override("font_color",
-				UI.LILAC if marked else UI.CREAM)
-		(row.get_node("Time") as Label).add_theme_color_override("font_color",
-				UI.LILAC_DARK if marked else UI.CYAN)
+		var text_color := UI.CREAM
+		var side_color := UI.CYAN
+		if row.visible and not _events()[idx].get("conocido", true):
+			text_color = UI.ORANGE   # dispositivo desconocido en la red
+			side_color = UI.ORANGE
+		if marked:
+			text_color = UI.LILAC
+			side_color = UI.LILAC_DARK
+		(row.get_node("Text") as Label).add_theme_color_override("font_color", text_color)
+		for n in ["Time", "Ip"]:
+			(row.get_node(n) as Label).add_theme_color_override("font_color", side_color)
 
 
 func _update_button() -> void:
@@ -244,7 +295,10 @@ func _update_button() -> void:
 
 
 func _on_row_input(event: InputEvent, i: int) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_select(_page * ROWS + i)
 		if event.double_click and not _mark.disabled \
 				and not _is_marked.call(_sensor.id, _selected):
@@ -258,6 +312,17 @@ func _select(idx: int) -> void:
 	_selected = clampi(idx, 0, n - 1)
 	_page = _selected / ROWS
 	_refresh()
+
+
+## Pasa al registro anterior o siguiente (el primero, si no había ninguno).
+func _step(dir: int) -> void:
+	if _sensor.is_empty():
+		return
+	var to := _page * ROWS if _selected < 0 else clampi(_selected + dir, 0, _events().size() - 1)
+	if to == _selected:
+		return
+	UI.play(self, SFX_STEP, -8.0)
+	_select(to)
 
 
 func _turn(dir: int) -> void:
@@ -279,6 +344,9 @@ func _on_mark() -> void:
 		_refresh()
 		return
 	mark_requested.emit(_sensor.id, _selected)
+	if _view() == "medidor":
+		_refresh()
+		return
 	var row := _rows[_selected % ROWS]
 	var tw := create_tween()
 	(row.get_node("Bg") as ColorRect).color = UI.LILAC
@@ -289,14 +357,21 @@ func _on_mark() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or _sensor.is_empty():
 		return
-	if event.is_action_pressed("ui_down"):
-		_select(_selected + 1 if _selected >= 0 else _page * ROWS)
-	elif event.is_action_pressed("ui_up"):
-		_select(_selected - 1 if _selected >= 0 else _page * ROWS)
-	elif event.is_action_pressed("ui_left"):
-		_turn(-1)
-	elif event.is_action_pressed("ui_right"):
-		_turn(1)
+	var gauge := _view() == "medidor"
+	if event.is_action_pressed("ui_down", true):
+		_step(1)
+	elif event.is_action_pressed("ui_up", true):
+		_step(-1)
+	elif event.is_action_pressed("ui_left", true):
+		if gauge:
+			_step(-1)
+		else:
+			_turn(-1)
+	elif event.is_action_pressed("ui_right", true):
+		if gauge:
+			_step(1)
+		else:
+			_turn(1)
 	elif event.is_action_pressed("ui_accept"):
 		_on_mark()
 	else:
