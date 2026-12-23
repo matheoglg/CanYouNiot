@@ -1,0 +1,9 @@
+# Escena final del Nivel 2: al terminar se pasa a la tienda.
+# Por ahora solo el pago; el diálogo final se agrega antes de @pago.
+# Formato: ver scripts/dialogue/dialogue_script.gd
+
+@personaje Mía = mia
+@personaje ??? = misterioso
+
+@negro 1
+@pago

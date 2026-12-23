@@ -2,10 +2,7 @@ extends Node2D
 ## Menú principal: opciones, estado de "Continuar", aviso de "Próximamente"
 ## y música (autoload Music). "Jugar" inicia la escena de historia del nivel 1.
 
-const FIRST_SCENE := "res://data/scenes/pre_nivel_1.txt"
-const FIRST_CASE := "res://data/cases/caso_01.json"
 const HAT_LAYER := 5
-const FIRST_OUTRO := "res://data/scenes/post_nivel_1.txt"
 
 @onready var _buttons: VBoxContainer = $Options
 @onready var _play: TextureButton = $Options/Play
@@ -128,7 +125,7 @@ func _on_play() -> void:
 		var tw := create_tween()
 		tw.tween_property(_fade, "color:a", 1.0, 1.0).from(0.0)
 		await tw.finished
-	Flow.play_level(FIRST_SCENE, FIRST_CASE, FIRST_OUTRO)
+	Flow.new_game()
 
 
 ## Vuelve a la investigación o a la tienda guardada.

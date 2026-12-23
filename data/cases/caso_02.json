@@ -1,0 +1,207 @@
+{
+	"id": "caso_02",
+	"numero": 2,
+	"titulo": "CÓDIGO PRESTADO",
+	"lugar": "CASA DE ???",
+	"estado_mia": "CASI ISE 1",
+	"pago": 300,
+	"estado_despues": "CASI ISE 1",
+	"radio": "res://assets/audio/sfx/radiopol_2.wav",
+	"mapa": {
+		"tamano": [175, 103],
+		"cuartos": [
+			{"id": "padres", "nombre": "PADRES", "rect": [0, 0, 62, 40]},
+			{"id": "bano", "nombre": "BAÑO", "rect": [62, 0, 38, 40]},
+			{"id": "hermana", "nombre": "HERMANA", "rect": [100, 0, 75, 40]},
+			{"id": "pasillo", "nombre": "PASILLO", "rect": [0, 40, 129, 22]},
+			{"id": "entrada", "nombre": "ENTRADA", "rect": [129, 40, 46, 63]},
+			{"id": "cocina", "nombre": "COCINA", "rect": [0, 62, 54, 41]},
+			{"id": "sala", "nombre": "SALA", "rect": [54, 62, 75, 41]}
+		],
+		"puertas": [
+			{"x": 32, "y": 40, "largo": 9, "eje": "h", "abre": -1},
+			{"x": 76, "y": 40, "largo": 9, "eje": "h", "abre": -1},
+			{"x": 108, "y": 40, "largo": 9, "eje": "h", "abre": -1},
+			{"x": 41, "y": 62, "largo": 9, "eje": "h", "abre": 1},
+			{"x": 108, "y": 62, "largo": 12, "eje": "h", "abre": 1, "arco": true},
+			{"x": 129, "y": 46, "largo": 11, "eje": "v", "abre": 1, "arco": true},
+			{"x": 175, "y": 76, "largo": 12, "eje": "v", "abre": -1, "principal": true}
+		],
+		"ventanas": [
+			{"x": 0, "y": 14, "largo": 16, "eje": "v"},
+			{"x": 150, "y": 0, "largo": 18, "eje": "h"},
+			{"x": 175, "y": 12, "largo": 16, "eje": "v"},
+			{"x": 10, "y": 103, "largo": 20, "eje": "h"},
+			{"x": 62, "y": 103, "largo": 22, "eje": "h"}
+		],
+		"muebles": [
+			{"tipo": "cama", "rect": [42, 12, 18, 17]},
+			{"tipo": "mesa", "rect": [3, 33, 22, 5]},
+			{"tipo": "inodoro", "rect": [65, 30, 6, 8]},
+			{"tipo": "ducha", "rect": [87, 12, 12, 15]},
+			{"tipo": "cama", "rect": [150, 12, 22, 17]},
+			{"tipo": "mesa", "rect": [126, 31, 18, 7]},
+			{"tipo": "meson", "rect": [2, 75, 6, 26]},
+			{"tipo": "mesa", "rect": [20, 81, 18, 11]},
+			{"tipo": "tv", "rect": [80, 65, 20, 3]},
+			{"tipo": "sofa", "rect": [86, 98, 30, 4]},
+			{"tipo": "tapete", "rect": [161, 78, 10, 10]}
+		]
+	},
+	"sensores": [
+		{
+			"id": "joyero",
+			"codigo": "SENSOR 01",
+			"tipo": "CONTACTO",
+			"nombre": "JOYERO",
+			"icono": "joyero",
+			"cuarto": "padres",
+			"pos": [7, 14],
+			"eventos": [
+				{"fecha": "06/04", "hora": "08:10", "texto": "ABIERTO (12s)", "detalle": "La mamá guarda el anillo después de limpiarlo."},
+				{"fecha": "06/04", "hora": "18:12", "texto": "ABIERTO (20s)", "detalle": "La mamá saca unos aretes para la fiesta. La casa sigue llena.", "id": "joy_1812"},
+				{"fecha": "06/04", "hora": "20:17", "texto": "ABIERTO (35s)", "detalle": "Alguien abre el joyero cuando la casa está vacía.", "id": "joy_2017"},
+				{"fecha": "06/04", "hora": "23:05", "texto": "ABIERTO (48s)", "detalle": "La familia descubre que falta el anillo.", "id": "joy_2305"}
+			]
+		},
+		{
+			"id": "cerradura",
+			"codigo": "SENSOR 02",
+			"tipo": "CERRADURA",
+			"nombre": "PUERTA",
+			"icono": "cerradura",
+			"cuarto": "entrada",
+			"pos": [153, 56],
+			"eventos": [
+				{"fecha": "06/04", "hora": "16:05", "texto": "ABIERTA · CÓDIGO REPARTIDOR", "detalle": "El repartidor deja el pastel en la entrada.", "id": "cer_1605"},
+				{"fecha": "06/04", "hora": "16:07", "texto": "CERRADA", "detalle": "La puerta se cierra. La visita duró dos minutos."},
+				{"fecha": "06/04", "hora": "17:10", "texto": "ABIERTA · HUELLA MAMÁ", "detalle": "La mamá llega a casa."},
+				{"fecha": "06/04", "hora": "18:30", "texto": "BLOQUEADA · HUELLA PAPÁ", "detalle": "Todos salen a la fiesta y dejan la puerta bloqueada."},
+				{"fecha": "06/04", "hora": "20:14", "texto": "ABIERTA · CÓDIGO REPARTIDOR", "detalle": "Alguien usa el código temporal, que seguía activo.", "id": "cer_2014"},
+				{"fecha": "06/04", "hora": "20:20", "texto": "ABIERTA DESDE DENTRO", "detalle": "Quien entró sale seis minutos después."},
+				{"fecha": "06/04", "hora": "20:21", "texto": "CERRADA", "detalle": "La puerta queda cerrada otra vez."},
+				{"fecha": "06/04", "hora": "22:50", "texto": "ABIERTA · HUELLA PAPÁ", "detalle": "La familia vuelve de la fiesta.", "id": "cer_2250"}
+			]
+		},
+		{
+			"id": "router",
+			"codigo": "SENSOR 03",
+			"tipo": "ROUTER",
+			"nombre": "RED",
+			"icono": "router",
+			"vista": "red",
+			"cuarto": "entrada",
+			"pos": [133, 82],
+			"eventos": [
+				{"fecha": "06/04", "hora": "16:04", "texto": "DESCONOCIDO RECHAZADO", "detalle": "El celular del repartidor intenta conectarse y la red no lo conoce.", "id": "rou_1604", "ip": "---", "conocido": false},
+				{"fecha": "06/04", "hora": "17:09", "texto": "CEL-MAMÁ CONECTADO", "detalle": "La mamá llega a casa.", "ip": "192.168.1.11"},
+				{"fecha": "06/04", "hora": "18:31", "texto": "CEL-MAMÁ DESCONECTADO", "detalle": "La mamá sale a la fiesta.", "id": "rou_mama", "ip": "192.168.1.11"},
+				{"fecha": "06/04", "hora": "18:31", "texto": "CEL-PAPÁ DESCONECTADO", "detalle": "El papá sale a la fiesta.", "id": "rou_papa", "ip": "192.168.1.10"},
+				{"fecha": "06/04", "hora": "18:31", "texto": "CEL-HERMANA DESCONECTADO", "detalle": "La hermana sale a la fiesta.", "ip": "192.168.1.12"},
+				{"fecha": "06/04", "hora": "20:13", "texto": "CEL-ADRIÁN CONECTADO", "detalle": "La red reconoce el celular de Adrián y lo conecta solo.", "id": "rou_adrian", "ip": "192.168.1.27"},
+				{"fecha": "06/04", "hora": "20:21", "texto": "CEL-ADRIÁN DESCONECTADO", "detalle": "El celular de Adrián se aleja de la casa.", "ip": "192.168.1.27"},
+				{"fecha": "06/04", "hora": "22:49", "texto": "CEL-PAPÁ CONECTADO", "detalle": "La familia vuelve de la fiesta.", "ip": "192.168.1.10"},
+				{"fecha": "14/02/2022", "hora": "19:40", "texto": "CEL-MÍA · ÚLTIMA CONEXIÓN 14/02", "detalle": "Un celular guardado en la red que no se conecta desde hace 4 años.", "ip": "192.168.1.33"}
+			]
+		},
+		{
+			"id": "pir_pasillo",
+			"codigo": "SENSOR 04",
+			"tipo": "PIR",
+			"nombre": "PASILLO",
+			"icono": "pir",
+			"cuarto": "pasillo",
+			"pos": [56, 42],
+			"eventos": [
+				{"fecha": "06/04", "hora": "16:00", "texto": "16:00-17:00 · 0 DETECCIONES", "detalle": "El repartidor no pasó de la entrada."},
+				{"fecha": "06/04", "hora": "17:11", "texto": "MOVIMIENTO", "detalle": "La mamá entra a la casa."},
+				{"fecha": "06/04", "hora": "18:29", "texto": "MOVIMIENTO", "detalle": "La familia sale a la fiesta."},
+				{"fecha": "06/04", "hora": "20:15", "texto": "MOVIMIENTO", "detalle": "Un minuto después de abrir la puerta, alguien va directo al dormitorio.", "id": "pas_2015"},
+				{"fecha": "06/04", "hora": "20:19", "texto": "MOVIMIENTO", "detalle": "La misma persona vuelve hacia la entrada."},
+				{"fecha": "06/04", "hora": "22:52", "texto": "MOVIMIENTO", "detalle": "La familia vuelve a casa."}
+			]
+		},
+		{
+			"id": "pir_sala",
+			"codigo": "SENSOR 05",
+			"tipo": "PIR",
+			"nombre": "SALA",
+			"icono": "pir",
+			"cuarto": "sala",
+			"pos": [107, 75],
+			"eventos": [
+				{"fecha": "06/04", "hora": "17:41", "texto": "MOVIMIENTO", "detalle": "La mamá abre la ventana de la sala."},
+				{"fecha": "06/04", "hora": "18:28", "texto": "MOVIMIENTO", "detalle": "La familia se prepara para salir."},
+				{"fecha": "06/04", "hora": "18:30", "texto": "18:30-22:50 · 0 DETECCIONES", "detalle": "Nadie pisó la sala mientras la casa estuvo vacía."},
+				{"fecha": "06/04", "hora": "22:54", "texto": "MOVIMIENTO", "detalle": "Alguien va a cerrar la ventana."}
+			]
+		},
+		{
+			"id": "ventana",
+			"codigo": "SENSOR 06",
+			"tipo": "CONTACTO",
+			"nombre": "VENTANA",
+			"icono": "contacto",
+			"cuarto": "sala",
+			"pos": [59, 82],
+			"eventos": [
+				{"fecha": "06/04", "hora": "17:40", "texto": "ABIERTA", "detalle": "La mamá abre la ventana para ventilar.", "id": "ven_1740"},
+				{"fecha": "06/04", "hora": "18:30", "texto": "AVISO: SIGUE ABIERTA", "detalle": "La app avisa que la ventana quedó abierta, pero nadie lo vio."},
+				{"fecha": "06/04", "hora": "22:55", "texto": "CERRADA", "detalle": "La cierran al volver de la fiesta."}
+			]
+		},
+		{
+			"id": "humedad",
+			"codigo": "SENSOR 07",
+			"tipo": "HUMEDAD",
+			"nombre": "SALA",
+			"icono": "humedad",
+			"vista": "medidor",
+			"cuarto": "sala",
+			"pos": [83, 75],
+			"eventos": [
+				{"fecha": "06/04", "hora": "17:00", "texto": "HUMEDAD AL 58%", "detalle": "Valor normal con la casa cerrada.", "valor": 58},
+				{"fecha": "06/04", "hora": "17:40", "texto": "HUMEDAD AL 58%", "detalle": "Justo cuando abren la ventana.", "valor": 58},
+				{"fecha": "06/04", "hora": "18:30", "texto": "HUMEDAD AL 66%", "detalle": "Sube porque está lloviendo y la ventana quedó abierta.", "valor": 66, "id": "hum_1830"},
+				{"fecha": "06/04", "hora": "20:00", "texto": "HUMEDAD AL 76%", "detalle": "Sigue subiendo al mismo ritmo.", "valor": 76},
+				{"fecha": "06/04", "hora": "21:00", "texto": "HUMEDAD AL 81%", "detalle": "Sin saltos: nadie movió la ventana a la hora del robo.", "valor": 81},
+				{"fecha": "06/04", "hora": "22:55", "texto": "HUMEDAD AL 85%", "detalle": "El punto más alto, justo antes de cerrar la ventana.", "valor": 85},
+				{"fecha": "06/04", "hora": "23:30", "texto": "HUMEDAD AL 79%", "detalle": "Baja al cerrar la ventana.", "valor": 79}
+			]
+		}
+	],
+	"preguntas": [
+		{
+			"texto": "¿Cuándo sacaron el anillo?",
+			"opciones": [
+				{"texto": "A las 18:12, antes de la fiesta.", "pistas": ["joy_1812"]},
+				{"texto": "A las 20:17, con la casa vacía.", "pistas": ["joy_2017"], "correcta": true},
+				{"texto": "A las 23:05, al volver.", "pistas": ["joy_2305"]}
+			]
+		},
+		{
+			"texto": "¿Por dónde entraron?",
+			"opciones": [
+				{"texto": "Por la ventana abierta de la sala.", "pistas": ["ven_1740", "hum_1830"]},
+				{"texto": "Por la puerta, con el código del repartidor.", "pistas": ["cer_2014"], "correcta": true},
+				{"texto": "Por la puerta, con la huella del papá.", "pistas": ["cer_2250"]}
+			]
+		},
+		{
+			"texto": "¿Fue el repartidor?",
+			"opciones": [
+				{"texto": "Sí, entró con su código.", "pistas": ["cer_2014"]},
+				{"texto": "Sí, ya había estado en la casa.", "pistas": ["cer_1605"]},
+				{"texto": "No, fue directo al joyero: conocía la casa.", "pistas": ["pas_2015"], "correcta": true}
+			]
+		},
+		{
+			"texto": "¿Quién se llevó el anillo?",
+			"opciones": [
+				{"texto": "Uno de los padres, que volvió.", "pistas": ["rou_mama", "rou_papa"]},
+				{"texto": "El repartidor, que regresó.", "pistas": ["rou_1604"]},
+				{"texto": "Adrián: su celular se conectó solo al Wi-Fi.", "pistas": ["rou_adrian"], "correcta": true}
+			]
+		}
+	]
+}
