@@ -15,6 +15,9 @@ const PORTRAITS_DIR := "res://assets/sprites/portraits/%s_%s.png"
 const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 const AMBIENT_DIR := "res://assets/audio/ambient/%s.ogg"
 const FRAME_W := 640
+## Cuadros de las ilustraciones en alta (cuadrícula en lugar de tira).
+const HD_FRAME := Vector2i(1024, 576)
+const HD_SHADER := preload("res://scripts/cutscene/hd_scene.gdshader")
 const SILENT_DB := -50.0
 
 ## Guion por defecto (si se abre esta escena directamente desde el editor).
@@ -61,6 +64,9 @@ var _arrow_y := 0.0
 
 
 func _ready() -> void:
+	# las escenas se dibujan a la resolución de la ventana (no a 640x360) para
+	# que las ilustraciones en alta no pierdan detalle
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_bg.visible = false
 	_narration.modulate.a = 0.0
@@ -75,6 +81,10 @@ func _ready() -> void:
 	_build_buttons()
 	var path := Flow.cutscene_script if not Flow.cutscene_script.is_empty() else default_script
 	_run(DialogueScript.load_file(path))
+
+
+func _exit_tree() -> void:
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 
 
 # --- Bucle principal ------------------------------------------------------------
@@ -302,13 +312,27 @@ func _show_background(name: String, fade: float, time_per_frame: float, smooth: 
 		push_error("Ilustración no encontrada: %s" % name)
 		return
 	_bg.texture = tex
-	_bg.hframes = maxi(1, tex.get_width() / FRAME_W)
+	var hd := tex.get_height() % HD_FRAME.y == 0 and tex.get_width() % HD_FRAME.x == 0
 	_bg.frame = 0
+	_bg.hframes = maxi(1, tex.get_width() / (HD_FRAME.x if hd else FRAME_W))
+	_bg.vframes = tex.get_height() / HD_FRAME.y if hd else 1
+	_bg.scale = Vector2.ONE * (float(FRAME_W) / HD_FRAME.x if hd else 1.0)
+	_bg.material = null
+	if hd:
+		var mat := ShaderMaterial.new()
+		mat.shader = HD_SHADER
+		mat.set_shader_parameter("art", tex)
+		mat.set_shader_parameter("frames", Vector2(_bg.hframes, _bg.vframes))
+		_bg.material = mat
+	var count := _bg.hframes * _bg.vframes
 	_bg_blend.texture = tex
+	_bg_blend.frame = 0
 	_bg_blend.hframes = _bg.hframes
-	_bg_blend.frame = 1 % _bg.hframes
+	_bg_blend.vframes = _bg.vframes
+	_bg_blend.material = _bg.material
+	_bg_blend.frame = 1 % count
 	_bg_blend.self_modulate.a = 0.0
-	_bg_blend.visible = smooth and _bg.hframes > 1
+	_bg_blend.visible = smooth and count > 1
 	_bg_frame_time = maxf(time_per_frame, 0.01)
 	_bg_smooth = smooth
 	_frame_t = 0.0
@@ -404,12 +428,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	# ilustración animada
-	if _bg.visible and _bg.hframes > 1:
+	var count := _bg.hframes * _bg.vframes
+	if _bg.visible and count > 1:
 		_frame_t += delta
 		if _frame_t >= _bg_frame_time:
 			_frame_t -= _bg_frame_time
-			_bg.frame = (_bg.frame + 1) % _bg.hframes
-			_bg_blend.frame = (_bg.frame + 1) % _bg.hframes
+			_bg.frame = (_bg.frame + 1) % count
+			_bg_blend.frame = (_bg.frame + 1) % count
 		if _bg_smooth:
 			_bg_blend.self_modulate.a = _frame_t / _bg_frame_time
 	# Ctrl mantenido: avanza rápido
