@@ -227,7 +227,8 @@ func _case_path() -> String:
 func _restore(data: Dictionary) -> void:
 	for key: String in data.get("marked", []):
 		var p := key.split(":")
-		if p.size() == 2:
+		# un registro que ya no existe en el caso se ignora
+		if p.size() == 2 and int(p[1]) < _case.sensor(p[0]).get("eventos", []).size():
 			_on_mark(p[0], int(p[1]), true)
 	_notebook.set_answers(data.get("answers", []))
 	for id: String in data.get("seen", []):

@@ -93,15 +93,14 @@
 			"cuarto": "entrada",
 			"pos": [133, 82],
 			"eventos": [
+				{"fecha": "14/02/2022", "hora": "19:40", "texto": "CEL-MÍA · ÚLTIMA CONEXIÓN 14/02", "detalle": "... ¿He estado antes en esta casa? ¿Qué hace mi celular aquí?", "ip": "192.168.1.33"},
 				{"fecha": "06/04", "hora": "16:04", "texto": "DESCONOCIDO RECHAZADO", "detalle": "El celular del repartidor intenta conectarse y la red no lo conoce.", "id": "rou_1604", "ip": "---", "conocido": false},
-				{"fecha": "06/04", "hora": "17:09", "texto": "CEL-MAMÁ CONECTADO", "detalle": "La mamá llega a casa.", "ip": "192.168.1.11"},
 				{"fecha": "06/04", "hora": "18:31", "texto": "CEL-MAMÁ DESCONECTADO", "detalle": "La mamá sale a la fiesta.", "id": "rou_mama", "ip": "192.168.1.11"},
 				{"fecha": "06/04", "hora": "18:31", "texto": "CEL-PAPÁ DESCONECTADO", "detalle": "El papá sale a la fiesta.", "id": "rou_papa", "ip": "192.168.1.10"},
 				{"fecha": "06/04", "hora": "18:31", "texto": "CEL-HERMANA DESCONECTADO", "detalle": "La hermana sale a la fiesta.", "ip": "192.168.1.12"},
 				{"fecha": "06/04", "hora": "20:13", "texto": "CEL-ADRIÁN CONECTADO", "detalle": "La red reconoce el celular de Adrián y lo conecta solo.", "id": "rou_adrian", "ip": "192.168.1.27"},
 				{"fecha": "06/04", "hora": "20:21", "texto": "CEL-ADRIÁN DESCONECTADO", "detalle": "El celular de Adrián se aleja de la casa.", "ip": "192.168.1.27"},
-				{"fecha": "06/04", "hora": "22:49", "texto": "CEL-PAPÁ CONECTADO", "detalle": "La familia vuelve de la fiesta.", "ip": "192.168.1.10"},
-				{"fecha": "14/02/2022", "hora": "19:40", "texto": "CEL-MÍA · ÚLTIMA CONEXIÓN 14/02", "detalle": "... ¿He estado antes en esta casa? ¿Qué hace mi celular aquí?", "ip": "192.168.1.33"}
+				{"fecha": "06/04", "hora": "22:49", "texto": "CEL-PAPÁ CONECTADO", "detalle": "La familia vuelve de la fiesta.", "ip": "192.168.1.10"}
 			]
 		},
 		{
