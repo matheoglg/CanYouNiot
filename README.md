@@ -126,6 +126,10 @@ se dividen solos en varias cajas.
   llamados `Mia_Alegre.png`, `Cristian_Triste.png`, etc.). Expresiones de Mía: alegre,
   aliviada, avergonzada, confiada, deduciendo, dubitativa, emocionada, enojada, eureka,
   melancolica, neutral, sonrojada, sorprendida. El desconocido usa `misterioso`.
+  - `domenica` (vicepresidenta): alegre, aliviada, confiada, dubitativa, enojada,
+    nerviosa, neutral, sorprendida.
+  - `presi` (presidente): alegre, aliviado, confiado, dubitativo, enojado, nervioso,
+    neutral, sorprendido.
 - **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
   Si es una cuadrícula de cuadros de 1024×576 la deja tal cual y la escena la muestra a
