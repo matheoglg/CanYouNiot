@@ -11,7 +11,7 @@
 @tarjeta 7 de abril de 2026 | 10:00 AM
 @musica vibing_over_venus 3 0
 @ambiente rain_loop 4 -30
-@fondo dormitorio 3 0.12
+@fondo dormitorio 3 0.085
 
 Mía (confiada): “Buenos días Sr. Cristian, espero se encuentre bien, como pudo ver en los datos que le mandé, resulta que su dieta iba perfecta, sin embargo, la del gato no tanto.”
 Sr. Cristian (alegre): “¡Srta. Mía, le agradezco de corazón! Resulta que la vecina dejaba abierta su puerta sin querer por las noches y su gato aprovechaba para venir a la mía.”

@@ -14,8 +14,9 @@ const SCENES_DIR := "res://assets/sprites/scenes/%s.png"
 const PORTRAITS_DIR := "res://assets/sprites/portraits/%s_%s.png"
 const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 const AMBIENT_DIR := "res://assets/audio/ambient/%s.ogg"
-const FRAME_W := 640
-## Cuadros de las ilustraciones en alta (cuadrícula en lugar de tira).
+## Cuadros de las ilustraciones: en tira o en cuadrícula.
+const FRAME := Vector2i(640, 360)
+## Cuadros de las ilustraciones en alta.
 const HD_FRAME := Vector2i(1024, 576)
 const HD_SHADER := preload("res://scripts/cutscene/hd_scene.gdshader")
 const SILENT_DB := -50.0
@@ -313,10 +314,11 @@ func _show_background(name: String, fade: float, time_per_frame: float, smooth: 
 		return
 	_bg.texture = tex
 	var hd := tex.get_height() % HD_FRAME.y == 0 and tex.get_width() % HD_FRAME.x == 0
+	var cell := HD_FRAME if hd else FRAME
 	_bg.frame = 0
-	_bg.hframes = maxi(1, tex.get_width() / (HD_FRAME.x if hd else FRAME_W))
-	_bg.vframes = tex.get_height() / HD_FRAME.y if hd else 1
-	_bg.scale = Vector2.ONE * (float(FRAME_W) / HD_FRAME.x if hd else 1.0)
+	_bg.hframes = maxi(1, tex.get_width() / cell.x)
+	_bg.vframes = maxi(1, tex.get_height() / cell.y)
+	_bg.scale = Vector2.ONE * (float(FRAME.x) / cell.x)
 	_bg.material = null
 	if hd:
 		var mat := ShaderMaterial.new()
@@ -337,6 +339,9 @@ func _show_background(name: String, fade: float, time_per_frame: float, smooth: 
 	_bg_smooth = smooth
 	_frame_t = 0.0
 	_bg.visible = true
+	if fade <= 0.0:   # cambio directo, sin pasar por negro
+		_bg.modulate = Color.WHITE
+		return
 	_bg.modulate = Color.BLACK
 	var tw := create_tween()
 	tw.tween_property(_bg, "modulate", Color.WHITE, _d(fade)) \

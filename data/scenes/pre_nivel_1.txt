@@ -32,7 +32,7 @@ Mía (avergonzada): “Ughhh, me trabé un poco en la exposición pero espero ha
 
 # --- Ilustración 2: Mía y el señor desesperado -------------------------------
 @musica just_as_soon 3 0
-@fondo garita 3
+@fondo garita 3 0.085
 
 Señor (desesperado): “¡Por fin alguien que puede ayudarme, he estado buscando en todos lados y sabía que en esta universidad habría detectives!”
 Mía (sorprendida): “Eeeeh, señor, lo siento pero yo no soy una…”
