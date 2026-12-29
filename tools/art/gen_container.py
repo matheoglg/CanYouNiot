@@ -8,6 +8,9 @@ parche rectangular con pixeles fuera de lugar que aquí se corrigen:
   - el vapor viejo pintado en el fondo, debajo del animado
   - ruido leve en todo el parche, que hacía parpadear el piso y la ropa
 
+El calefactor del fondo se apaga (cool_down): en el caso está sin luz toda la
+noche aunque la app diga lo contrario. Solo queda prendido su foquito.
+
 Salidas (assets/sprites/container/): base.png, mia.png (8 tecleando + 8
 tomando café), vapor.png y layout.json
 """
@@ -27,6 +30,26 @@ LAPTOP_EDGE = 375              # fila del filo de la laptop
 CUP_BOX = (150, 820, 262, 1000)    # taza con su vapor, en el fondo
 CUP_TOP = 912                  # de aquí hacia arriba es vapor
 STEAM_POS = (161, 788)
+
+
+def cool_down(img, center, radius, keep, dim=0.62):
+    """Apaga un calefactor: quita lo naranja y baja la luz alrededor.
+
+    center y radius: elipse del resplandor. keep: rectángulos que no se tocan.
+    """
+    h, w = img.shape[:2]
+    yy, xx = np.mgrid[:h, :w].astype(np.float32)
+    d = np.hypot((xx - center[0]) / radius[0], (yy - center[1]) / radius[1])
+    k = np.clip((1.0 - d) / 0.35, 0, 1)
+    for x0, y0, x1, y1 in keep:
+        k[y0:y1, x0:x1] = 0
+    src = img.astype(np.float32)
+    # la luz que da el calefactor es lo que le sobra de rojo sobre azul
+    warm = np.clip((src[..., 2] - src[..., 0] - 24) / 90, 0, 1) * k
+    lum = src @ np.array([0.114, 0.587, 0.299], np.float32)
+    cold = lum[..., None] * np.array([0.98, 0.97, 0.94], np.float32) * dim
+    out = src * (1 - warm[..., None]) + cold * warm[..., None]
+    img[:] = np.clip(out, 0, 255).astype(np.uint8)
 
 
 def grid(name, cols, rows):
@@ -104,6 +127,7 @@ def main():
     x0, y0, x1, _ = CUP_BOX
     empty = cafe[4]
     clean[y0:CUP_TOP, x0:x1] = empty[y0 - cy:CUP_TOP - cy, x0 - cx:x1 - cx]
+    cool_down(clean, (600, 285), (105, 85), [(625, 295, 641, 314)])
 
     variants = []
     for f in typing:
