@@ -7,8 +7,9 @@ El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 
 Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
 Pre-Nivel 1, investigación del caso 1, tienda, escenas Pre-Nivel 2, investigación del
-caso 2 y menú de opciones**. Falta la escena final del caso 2 (`post_nivel_2.txt` solo
-muestra el pago).
+caso 2, escenas Post-Nivel 2 y Pre-Nivel 3, investigación del caso 3 y menú de
+opciones**. Faltan la ilustración del contenedor por fuera, la locutora del nivel 3 y la
+escena final del caso 3 (`post_nivel_3.txt` solo muestra el pago).
 
 ## Flujo al iniciar
 
@@ -130,10 +131,12 @@ se dividen solos en varias cajas.
     nerviosa, neutral, sorprendida.
   - `presi` (presidente): alegre, aliviado, confiado, dubitativo, enojado, nervioso,
     neutral, sorprendido.
+  - `juan`: alegre, aliviado, neutral, temblando, triste.
 - **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
   Si es una cuadrícula de cuadros de 1024×576 la deja tal cual y la escena la muestra a
-  la resolución de la ventana.
+  la resolución de la ventana. Las de 640×360 pueden venir en varias hojas
+  (`Escena_<Nombre>_hoja1.png`, `_hoja2.png`…).
 - **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,
   lo completan). Mantener Ctrl avanza rápido. Rueda arriba o H abren el historial.
   La rueda de opciones (o Esc) deja salir a mitad de escena; "Continuar" la retoma en
@@ -167,7 +170,11 @@ aleatorio.
 
 ### Formato de un caso (`data/cases/*.json`)
 
-- `radio` (opcional): audio de la locutora antes del caso; sin él suena `radiopol.wav`.
+- `radio` (opcional): audio de la locutora antes del caso; sin él suena `radiopol.wav`; `""` entra directo.
+- `oficina` (opcional): otro lugar para el panel de Mía (`contenedor`; ver `PLACES` en
+  `office_panel.gd`, arte en `tools/art/gen_container.py`).
+- `dias` (opcional): fechas de la noche del caso. Un registro de otro día muestra la
+  fecha en lugar de la hora.
 - `mapa.cuartos`: `{id, nombre, rect: [x, y, ancho, alto]}` en un plano de 175×103.
 - `mapa.puertas`: `{x, y, largo, eje: "h"|"v", abre: 1|-1}`; opcionales `arco`
   (hueco sin hoja), `principal` (marco grueso) y `gatera`.
@@ -178,7 +185,8 @@ aleatorio.
   `{fecha, hora, texto, detalle}` y, si alguna opción lo usa, un `id`. Una fecha de otro
   año se escribe completa (`14/02/2022`).
 - `vista` del sensor (opcional): `red` muestra Wi-Fi y la `ip` de cada evento, en naranja
-  si `conocido` es `false`; `medidor` muestra gota, número y curva con el `valor` (0-99).
+  si `conocido` es `false`; `medidor` muestra gota, número y curva con el `valor` (0-99); con
+  `"unidad": "°C"`, un termómetro.
 - `preguntas`: `{texto, opciones}`; cada opción es `{texto, pistas: [id de evento],
   correcta}`. La opción aparece cuando cualquiera de sus pistas está marcada.
 
