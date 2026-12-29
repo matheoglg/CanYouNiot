@@ -1,9 +1,75 @@
 # Escena final del Nivel 2: al terminar se pasa a la tienda.
-# Por ahora solo el pago; el diálogo final se agrega antes de @pago.
+# Fuente: Google Doc "CanYouNiot?" > Escenas > Post-Nivel 2
 # Formato: ver scripts/dialogue/dialogue_script.gd
 
 @personaje Mía = mia
 @personaje ??? = misterioso
+@personaje Presidente = presi
 
+# --- Ilustración 1: Mía al teléfono en la oficina ------------------------------
 @negro 1
+@musica on_the_ground 3 -7
+@fondo oficina 3 0.14
+
+Mía (confiada): “Entraron con el código del repartidor, pero no fue él. El celular de tu primo Adrián se conectó solo al Wi-Fi a las 20:13.”
+???: “Adrián… Me pidió dinero hace un mes y le dije que no.”
+Mía (dubitativa): “(Pues ya somos dos endeudados.) ¿Lo vas a denunciar?”
+???: “*Suspiro* Es familia, así que primero quiero escucharlo.”
+Mía (melancolica): “Tal vez sea algo realmente urgente.”
+???: “¿Te alegraría saber que te robaron tu anillo de matrimonio para venderlo?”
+Mía (avergonzada): “Para empezar, debería tener un novio el cual me proponga matrimonio.”
+???: “Vaya, ¿así es como se declara la soltería en estos días?”
+Mía (enojada): “Qué gracioso eres.”
+???: “Por cierto, tu pago ya está enviado.”
+Mía (dubitativa): “Tengo una pequeña duda más, ¿Qué hace mi celular en el router de esa casa?”
+???: “...”
+???: “Tómate un café, Mía. Con mucha azúcar, como siempre.”
+???: “*Cuelga*”
+Mía (sorprendida): “…Nunca le dije cómo tomaba el café.”
+@ambiente rain_loop 3 -24
+Mía (melancolica): “*Suspiro* Qué mala suerte debo tener, parece que volvió a llover por toda la ciudad.”
+
+@musica_fin 2.5
+@negro 2
+@narracion Como no paraba de llover y, para el infortunio de Mía, su paraguas se quedó dentro de un salón cerrado con llave, no tuvo más remedio que quedarse a pasar la noche en la oficina.
+@narracion Bueno, no hay nada mejor que dormir junto a la soledad de la noche con jazz llenando el silencio de una oficina, ¿no es así, querido jugador?
+@ambiente_fin 3
+
+# --- Ilustración 2: el presidente encuentra a Mía dormida ----------------------
+@tarjeta 8 de abril de 2026 | 9:00 AM
+@narracion Un crujido viene de la puerta. Alguien la abrió, pero Mía ni se enteró.
+@narracion Era el presidente.
+@musica vibing_over_venus 3 0
+@fondo durmiendo 3 0.085
+
+Presidente (sorprendido): “¿Mía? ¿Qué haces aquí tan temprano?”
+# se despierta: cambio directo de ilustración
+@fondo despertando 0 0.085
+Mía (dubitativa): “¿Oh…? ¿Presi, ya es de mañana?”
+Presidente (neutral): “Son exactamente las 9 de la mañana. Buenos días supongo.”
+Mía (avergonzada): “Dios… Menos mal puedo saltarme la clase de hoy, tengo que darme una ducha muy larga después de esto.”
+Presidente (dubitativo): “¿Estuviste trabajando en un caso otra vez?”
+Mía (confiada): “Sí, y este pagaba mejor que el primero.”
+Presidente (alegre): “Qué suerte, ¿Cuánto te pagaron?”
+Mía (enojada): “No te diré porque luego querrás que lo done a los fondos del club.”
+Presidente (aliviado): “*Suspiro* Bueno, casi me sale.”
+Mía (dubitativa): “Aunque la persona que me llamó, me pareció un poco rara.”
+Presidente (neutral): “¿Rara? ¿En qué sentido?”
+Mía (deduciendo): “Parecía que ya me conocía, era la voz de un hombre.”
+Presidente (confiado): “Un hombre y que ya te conocía, jummmm, pareces tener muchos fans, amiguita.”
+Mía (deduciendo): “Además, vi otras cosas extrañas, pero más importante, ¿cómo sabía que yo hacía estas cosas de detective?”
+Mía (dubitativa): “¿Le has contado a alguien?”
+Presidente (nervioso): “Este…”
+Mía (enojada): “I-N-C-R-E-Í-B-L-E, ya no te contaré nada.”
+Presidente (nervioso): “Míralo como una recomendación, es un “pequeño cachuelo” para nuestra miembro más activa.”
+Mía (dubitativa): “¿Eso último fue un chiste?”
+Presidente (alegre): “No te preocupes tanto, por cierto, con el dinero que ya tienes, seguro que podrás acompañarnos en nuestro viaje a Cuenca. Doménica ya está viendo los pasajes.”
+Mía (melancolica): “Oh cierto, ese evento… Me da mucha pereza.”
+Presidente (confiado): “Tienes que venir, ¿Qué harás en tu casa? No todos los días se viaja con amigos.”
+Mía (sonrojada): “Está bien, está bien, iré. Solo no intenten juntarme con algún chico, es bastante incómodo.”
+Presidente (nervioso): “JAJAJA, ¿nosotros? Jamás.”
+
+@musica_fin 2.5
+@negro 2
+@narracion Y así, el caso misterioso se cierra, y con ello Mía vuelve a su vida normal, al menos por ahora.
 @pago
