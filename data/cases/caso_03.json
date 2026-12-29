@@ -134,6 +134,7 @@
 				{"fecha": "12/01", "hora": "23:10", "texto": "ADMIN: LECTURA FIJA EN 21 °C", "detalle": "Alguien con la cuenta ADMIN deja la temperatura fija. Desde ese día la app no mide nada.", "id": "pan_1201"},
 				{"fecha": "07/05", "hora": "16:58", "texto": "ADMIN ENTRA A DISTANCIA · EQUIPO 7F:2A", "detalle": "Alguien entra a la app desde afuera, con el equipo 7F:2A.", "id": "pan_1658"},
 				{"fecha": "07/05", "hora": "17:00", "texto": "ADMIN: MODO AHORRO", "detalle": "Un nombre elegante para algo que se activa a mano.", "id": "pan_1700"},
+				{"fecha": "08/05", "hora": "03:03", "texto": "SIN ORIGEN: ¿YA ENTREGASTE?", "detalle": "Nadie estaba usando la app a esa hora. Ningún equipo envió este mensaje.", "conocido": false},
 				{"fecha": "08/05", "hora": "07:06", "texto": "ADMIN: MODO NORMAL", "detalle": "Todo vuelve a la normalidad justo antes de que Juan salga."}
 			]
 		},
