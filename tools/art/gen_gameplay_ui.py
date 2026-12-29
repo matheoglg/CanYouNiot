@@ -400,6 +400,7 @@ def from_ref(name, box, size):
 ERASE = {
     "icono_router": [(270, 360, 81, 135), (673, 360, 81, 135)],
     "icono_humedad": [(545, 370, 90, 100), (305, 355, 70, 105)],
+    "icono_temperatura": [(512, 300, 100, 86)],
 }
 
 ICONS = {
@@ -411,94 +412,12 @@ ICONS = {
     "joyero": ("icono_joyero", (336, 295, 352, 434)),
     "router": ("icono_router", (328, 312, 368, 400)),
     "humedad": ("icono_humedad", (336, 312, 352, 400)),
+    "temperatura": ("icono_temperatura", (376, 256, 272, 520)),
+    "calefactor": ("icono_calefactor", (256, 318, 512, 552)),
+    "medidor": ("icono_medidor", (312, 256, 400, 536)),
+    "panel": ("icono_app", (312, 192, 400, 640)),
     "gatera": ("icono_gatera", (351, 313, 402, 388)),
 }
-
-
-# Iconos sin referencia, dibujados aquí (se cambian al tener el arte):
-# cada letra es un color; "." es transparente.
-INK = {"k": (22, 24, 40), "g": (120, 130, 152), "l": (184, 194, 212), "w": (226, 232, 242),
-       "d": (70, 78, 102), "r": (206, 62, 62), "o": (240, 150, 70), "y": (250, 214, 110),
-       "v": (72, 214, 110), "c": (110, 200, 226), "n": (34, 44, 70)}
-DRAWN = {
-    "temperatura": """
-......kkkk......
-.....klwwlk.....
-.....klwwlk.kk..
-.....klwwlkkddk.
-.....klrrlk.kk..
-.....klrrlkkkk..
-.....klrrlkdddk.
-.....klrrlkkkk..
-.....klrrlk.kk..
-.....klrrlkkddk.
-....kllrrllkkk..
-...klrrrrrrlk...
-...klrywrrrlk...
-...klrrrrrrlk...
-....klrrrrlk....
-.....kkkkkk.....""",
-    "calefactor": """
-................
-.kkkkkkkkkkkkkk.
-klwwwwwwwwwwwwlk
-klkkkkkkkkklllgk
-klkooyooyoklvlgk
-klkkkkkkkkklllgk
-klkooyooyoklkkgk
-klkkkkkkkkklkdgk
-klkooyooyoklkkgk
-klkkkkkkkkklllgk
-klllllllllllllgk
-kggggggggggggggk
-.kkkkkkkkkkkkkk.
-..kdk......kdk..
-..kkk......kkk..
-................""",
-    "medidor": """
-...kkkkkkkkkk...
-..klwwwwwwwwlk..
-.klkkkkkkkkkklk.
-.klknnnnnnnnklk.
-.klkncnccncnklk.
-.klknnnnnnnnklk.
-.klkkkkkkkkkklk.
-.kllllllyylllgk.
-.kllllllyylllgk.
-.kllllyyyylllgk.
-.kllllllyylllgk.
-.klllllyylllvgk.
-.kggggggggggggk.
-..kkkkkkkkkkkk..
-.....kd..dk.....
-.....kk..kk.....""",
-    "panel": """
-.kkkkkkkkkkkkkk.
-klggggggggggggdk
-kgkkkkkkkkkkkkdk
-kgknnnnnnnnnnkdk
-kgknccccccnvnkdk
-kgknnnnnnnnnnkdk
-kgkncccccnnnnkdk
-kgknnnnnnnnnnkdk
-kgkncccccccnnkdk
-kgknnnnnnnnnnkdk
-kgknccccnnnonkdk
-kgknnnnnnnnnnkdk
-kgkkkkkkkkkkkkdk
-kddddddlldddddkk
-.kkkkkkkkkkkkkk.
-................""",
-}
-
-
-def drawn(rows):
-    img = Image.new("RGBA", (18, 18), CLEAR)
-    for y, row in enumerate(rows.strip("\n").split("\n")):
-        for x, ch in enumerate(row):
-            if ch in INK:
-                img.putpixel((x + 1, y + 1), (*INK[ch], 255))
-    return img
 
 
 def main():
@@ -523,8 +442,6 @@ def main():
         for suffix in ("", "_hover", "_pressed", "_disabled"):
             img = Image.open(OUT / f"arrow_{side}{suffix}.png").transpose(Image.Transpose.ROTATE_270)
             save(img, f"arrow_{turned}{suffix}.png", OUT)
-    for key, rows in DRAWN.items():
-        save(drawn(rows), f"icon_{key}.png", OUT)
     save(thermometer(False), "thermo_empty.png", OUT)
     save(thermometer(True), "thermo_full.png", OUT)
     save(wifi(), "wifi.png", OUT)
