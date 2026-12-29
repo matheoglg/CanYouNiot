@@ -6,7 +6,7 @@
 	"estado_mia": "CASI ISE 1",
 	"pago": 280,
 	"estado_despues": "CASI ISE 1",
-	"radio": "",
+	"radio": "res://assets/audio/sfx/radiopol_3.wav",
 	"oficina": "contenedor",
 	"dias": ["07/05", "08/05"],
 	"mapa": {

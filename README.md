@@ -8,8 +8,8 @@ El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
 Pre-Nivel 1, investigación del caso 1, tienda, escenas Pre-Nivel 2, investigación del
 caso 2, escenas Post-Nivel 2 y Pre-Nivel 3, investigación del caso 3 y menú de
-opciones**. Faltan la ilustración del contenedor por fuera, la locutora del nivel 3 y la
-escena final del caso 3 (`post_nivel_3.txt` solo muestra el pago).
+opciones**. Faltan la ilustración del contenedor por fuera y la escena final del caso 3
+(`post_nivel_3.txt` solo muestra el pago).
 
 ## Flujo al iniciar
 
