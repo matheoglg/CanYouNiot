@@ -7,7 +7,7 @@ extends Control
 ## la música en aleatorio. Al resolver el caso sigue la escena final.
 
 const DEFAULT_CASE := "res://data/cases/caso_01.json"
-## Audio de la locutora si el caso no indica otro en "radio".
+## Audio de la locutora si el caso no indica otro en "radio" ("" = sin radio).
 const DEFAULT_RADIO := "res://assets/audio/sfx/radiopol.wav"
 const SFX_SENSOR := preload("res://assets/audio/sfx/clic_sensor.wav")
 const SFX_PENCIL := preload("res://assets/audio/sfx/pencil_writing.wav")
@@ -53,6 +53,7 @@ func _ready() -> void:
 	_viewer.unmark_requested.connect(_on_unmark)
 	_viewer.notebook_requested.connect(_open_notebook)
 	_viewer.set_clue_count(0)
+	_office.set_place(_case.info.get("oficina", ""))
 	_timeline.clue_clicked.connect(_popup.open)
 	_popup.remove_requested.connect(_on_unmark_key)
 	_notebook.setup(_case)
@@ -66,7 +67,9 @@ func _ready() -> void:
 	_fade.visible = true
 	_fade.color.a = 1.0
 	_set_panels_hidden()
-	if Flow.resume.is_empty():
+	if Flow.resume.is_empty() and _case.info.get("radio", DEFAULT_RADIO) == "":
+		_radio_label.visible = false
+	elif Flow.resume.is_empty():
 		_radio_label.visible = true
 		await _play_radio()
 	else:

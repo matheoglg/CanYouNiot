@@ -1,0 +1,11 @@
+# Escena final del Nivel 3: al terminar se pasa a la tienda.
+# Por ahora solo el pago; el diálogo final se agrega antes de @pago.
+# Formato: ver scripts/dialogue/dialogue_script.gd
+
+@personaje Mía = mia
+@personaje Presidente = presi
+@personaje Doménica = domenica
+@personaje Juan = juan
+
+@negro 1
+@pago

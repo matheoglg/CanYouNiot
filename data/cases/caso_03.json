@@ -1,0 +1,192 @@
+{
+	"id": "caso_03",
+	"numero": 3,
+	"titulo": "21 GRADOS",
+	"lugar": "CONTENEDOR DE JUAN",
+	"estado_mia": "CASI ISE 1",
+	"pago": 280,
+	"estado_despues": "CASI ISE 1",
+	"radio": "",
+	"oficina": "contenedor",
+	"dias": ["07/05", "08/05"],
+	"mapa": {
+		"tamano": [175, 103],
+		"cuartos": [
+			{"id": "afuera", "nombre": "AFUERA", "rect": [0, 68, 175, 35]},
+			{"id": "contenedor", "nombre": "CONTENEDOR", "rect": [0, 0, 131, 68]},
+			{"id": "bano", "nombre": "BAÑO", "rect": [131, 0, 44, 68]}
+		],
+		"puertas": [
+			{"x": 131, "y": 40, "largo": 11, "eje": "v", "abre": 1},
+			{"x": 62, "y": 68, "largo": 14, "eje": "h", "abre": -1, "principal": true}
+		],
+		"ventanas": [
+			{"x": 92, "y": 68, "largo": 26, "eje": "h"}
+		],
+		"muebles": [
+			{"tipo": "cama", "rect": [3, 30, 20, 34]},
+			{"tipo": "mesa", "rect": [98, 54, 28, 11]},
+			{"tipo": "meson", "rect": [84, 2, 44, 8]},
+			{"tipo": "tapete", "rect": [34, 40, 24, 14]},
+			{"tipo": "inodoro", "rect": [164, 30, 7, 9]},
+			{"tipo": "ducha", "rect": [158, 50, 15, 16]}
+		]
+	},
+	"sensores": [
+		{
+			"id": "temperatura",
+			"codigo": "SENSOR 01",
+			"tipo": "TEMPERATURA",
+			"nombre": "INTERIOR",
+			"icono": "temperatura",
+			"vista": "medidor",
+			"unidad": "°C",
+			"cuarto": "contenedor",
+			"pos": [27, 17],
+			"eventos": [
+				{"fecha": "07/05", "hora": "16:00", "texto": "TEMPERATURA 21 °C", "detalle": "Lo que promete el contrato.", "valor": 21},
+				{"fecha": "07/05", "hora": "18:20", "texto": "TEMPERATURA 21 °C", "detalle": "Justo cuando Juan abre la puerta.", "valor": 21},
+				{"fecha": "07/05", "hora": "19:02", "texto": "TEMPERATURA 21 °C", "detalle": "La puerta pasó 42 minutos abierta y no bajó ni un grado.", "valor": 21},
+				{"fecha": "07/05", "hora": "22:00", "texto": "TEMPERATURA 21 °C", "detalle": "Ni un grado más, ni un grado menos.", "valor": 21},
+				{"fecha": "08/05", "hora": "01:00", "texto": "TEMPERATURA 21 °C", "detalle": "La app dice que toda la noche hizo 21 grados.", "valor": 21, "id": "tem_0100"},
+				{"fecha": "08/05", "hora": "04:00", "texto": "TEMPERATURA 21 °C", "detalle": "La hora más fría de la madrugada, y sigue en 21.", "valor": 21},
+				{"fecha": "08/05", "hora": "07:00", "texto": "TEMPERATURA 21 °C", "detalle": "Una línea recta perfecta.", "valor": 21}
+			]
+		},
+		{
+			"id": "humedad",
+			"codigo": "SENSOR 02",
+			"tipo": "HUMEDAD",
+			"nombre": "INTERIOR",
+			"icono": "humedad",
+			"vista": "medidor",
+			"cuarto": "contenedor",
+			"pos": [52, 14],
+			"eventos": [
+				{"fecha": "07/05", "hora": "16:00", "texto": "HUMEDAD AL 50%", "detalle": "Valor normal con la calefacción encendida.", "valor": 50},
+				{"fecha": "07/05", "hora": "17:00", "texto": "HUMEDAD AL 50%", "detalle": "Todavía no cambia nada.", "valor": 50},
+				{"fecha": "07/05", "hora": "19:00", "texto": "HUMEDAD AL 63%", "detalle": "Empieza a subir. Cuando el aire se enfría, la humedad sube.", "valor": 63},
+				{"fecha": "07/05", "hora": "22:00", "texto": "HUMEDAD AL 74%", "detalle": "Sigue subiendo con la puerta cerrada.", "valor": 74},
+				{"fecha": "08/05", "hora": "01:00", "texto": "HUMEDAD AL 83%", "detalle": "Sube toda la noche. A 21 grados fijos no pasaría.", "valor": 83},
+				{"fecha": "08/05", "hora": "04:00", "texto": "HUMEDAD AL 89%", "detalle": "El punto más alto: a esta hora el aire estaba helado.", "valor": 89, "id": "hum_0400"},
+				{"fecha": "08/05", "hora": "07:00", "texto": "HUMEDAD AL 86%", "detalle": "Empieza a bajar.", "valor": 86},
+				{"fecha": "08/05", "hora": "08:00", "texto": "HUMEDAD AL 62%", "detalle": "Baja rápido: el contenedor volvió a calentarse.", "valor": 62}
+			]
+		},
+		{
+			"id": "puerta",
+			"codigo": "SENSOR 03",
+			"tipo": "CONTACTO",
+			"nombre": "PUERTA",
+			"icono": "contacto",
+			"cuarto": "contenedor",
+			"pos": [60, 48],
+			"eventos": [
+				{"fecha": "07/05", "hora": "18:20", "texto": "ABIERTA", "detalle": "Juan llega de la universidad y mete un escritorio.", "id": "pue_1820"},
+				{"fecha": "07/05", "hora": "19:02", "texto": "CERRADA (42 MIN ABIERTA)", "detalle": "42 minutos abierta en Cuenca, y la temperatura no se movió.", "id": "pue_1902"},
+				{"fecha": "08/05", "hora": "07:30", "texto": "ABIERTA", "detalle": "Juan sale a clases."},
+				{"fecha": "08/05", "hora": "07:31", "texto": "CERRADA", "detalle": "El contenedor queda vacío hasta la tarde."}
+			]
+		},
+		{
+			"id": "calefactor",
+			"codigo": "SENSOR 04",
+			"tipo": "CALEFACTOR",
+			"nombre": "ESTADO",
+			"icono": "calefactor",
+			"cuarto": "contenedor",
+			"pos": [106, 30],
+			"eventos": [
+				{"fecha": "07/05", "hora": "16:00", "texto": "ESTADO: ENCENDIDO", "detalle": "Lo que el calefactor le dice a la app."},
+				{"fecha": "07/05", "hora": "17:00", "texto": "ESTADO: ENCENDIDO", "detalle": "Sin cambios, según la app."},
+				{"fecha": "07/05", "hora": "22:00", "texto": "ESTADO: ENCENDIDO", "detalle": "Sin cambios, según la app."},
+				{"fecha": "08/05", "hora": "01:00", "texto": "ESTADO: ENCENDIDO", "detalle": "Según la app, trabajó toda la noche.", "id": "cal_0100"},
+				{"fecha": "08/05", "hora": "04:00", "texto": "ESTADO: ENCENDIDO", "detalle": "Sin cambios, según la app."},
+				{"fecha": "08/05", "hora": "07:00", "texto": "ESTADO: ENCENDIDO", "detalle": "Nunca reporta que se apagó."}
+			]
+		},
+		{
+			"id": "medidor",
+			"codigo": "SENSOR 05",
+			"tipo": "MEDIDOR DE LUZ",
+			"nombre": "CALEFACTOR",
+			"icono": "medidor",
+			"cuarto": "afuera",
+			"pos": [38, 78],
+			"eventos": [
+				{"fecha": "07/05", "hora": "16:00", "texto": "CONSUMO: 1500 W", "detalle": "Lo normal para un calefactor encendido."},
+				{"fecha": "07/05", "hora": "17:01", "texto": "CONSUMO: 0 W", "detalle": "De golpe, el calefactor deja de gastar luz.", "id": "med_1701"},
+				{"fecha": "07/05", "hora": "22:00", "texto": "CONSUMO: 0 W", "detalle": "Nada."},
+				{"fecha": "08/05", "hora": "01:00", "texto": "CONSUMO: 0 W", "detalle": "El calefactor no gasta nada en plena madrugada.", "id": "med_0100"},
+				{"fecha": "08/05", "hora": "04:00", "texto": "CONSUMO: 0 W", "detalle": "Nada."},
+				{"fecha": "08/05", "hora": "07:07", "texto": "CONSUMO: 1500 W", "detalle": "Vuelve a gastar luz, poco antes de que Juan salga."}
+			]
+		},
+		{
+			"id": "panel",
+			"codigo": "SENSOR 06",
+			"tipo": "APP",
+			"nombre": "HISTORIAL",
+			"icono": "panel",
+			"cuarto": "contenedor",
+			"pos": [84, 14],
+			"eventos": [
+				{"fecha": "12/01", "hora": "23:10", "texto": "ADMIN: LECTURA FIJA EN 21 °C", "detalle": "Alguien con la cuenta ADMIN deja la temperatura fija. Desde ese día la app no mide nada.", "id": "pan_1201"},
+				{"fecha": "07/05", "hora": "16:58", "texto": "ADMIN ENTRA A DISTANCIA · EQUIPO 7F:2A", "detalle": "Alguien entra a la app desde afuera, con el equipo 7F:2A.", "id": "pan_1658"},
+				{"fecha": "07/05", "hora": "17:00", "texto": "ADMIN: MODO AHORRO", "detalle": "Un nombre elegante para algo que se activa a mano.", "id": "pan_1700"},
+				{"fecha": "08/05", "hora": "07:06", "texto": "ADMIN: MODO NORMAL", "detalle": "Todo vuelve a la normalidad justo antes de que Juan salga."}
+			]
+		},
+		{
+			"id": "router",
+			"codigo": "SENSOR 07",
+			"tipo": "ROUTER",
+			"nombre": "RED",
+			"icono": "router",
+			"vista": "red",
+			"cuarto": "contenedor",
+			"pos": [106, 8],
+			"eventos": [
+				{"fecha": "07/05", "hora": "18:19", "texto": "CEL-JUAN CONECTADO", "detalle": "Juan llega de la universidad.", "ip": "EQ. 3C:91"},
+				{"fecha": "07/05", "hora": "20:40", "texto": "TV-VECINO RECHAZADO", "detalle": "El televisor del vecino intenta conectarse y la red no lo deja.", "id": "rou_2040", "ip": "EQ. B4:0E", "conocido": false},
+				{"fecha": "08/05", "hora": "01:30", "texto": "SIN INTERNET (8s)", "detalle": "Una caída corta. El router nunca se quedó sin luz.", "id": "rou_0130", "ip": "---"},
+				{"fecha": "08/05", "hora": "07:05", "texto": "CEL-CASERO CONECTADO", "detalle": "El casero pasa por ahí en la mañana. Su celular es el equipo 7F:2A.", "id": "rou_0705", "ip": "EQ. 7F:2A"},
+				{"fecha": "08/05", "hora": "07:31", "texto": "CEL-JUAN DESCONECTADO", "detalle": "Juan sale a clases.", "ip": "EQ. 3C:91"}
+			]
+		}
+	],
+	"preguntas": [
+		{
+			"texto": "¿Por qué Juan pasa frío si la app marca 21?",
+			"opciones": [
+				{"texto": "Exagera: hizo 21 grados toda la noche.", "pistas": ["tem_0100"]},
+				{"texto": "Se le va el calor por dejar la puerta abierta.", "pistas": ["pue_1820"]},
+				{"texto": "La lectura es falsa: no cambia ni con la puerta abierta.", "pistas": ["pue_1902", "hum_0400"], "correcta": true}
+			]
+		},
+		{
+			"texto": "¿Qué pasa con la calefacción de noche?",
+			"opciones": [
+				{"texto": "Trabaja toda la noche.", "pistas": ["cal_0100"]},
+				{"texto": "Se va la luz en el contenedor.", "pistas": ["med_0100"]},
+				{"texto": "Está apagada, aunque diga ENCENDIDO.", "pistas": ["med_1701"], "correcta": true}
+			]
+		},
+		{
+			"texto": "¿Desde cuándo miente la app?",
+			"opciones": [
+				{"texto": "Desde enero, cuando ADMIN fijó la lectura.", "pistas": ["pan_1201"], "correcta": true},
+				{"texto": "Desde anoche, cuando entró ADMIN.", "pistas": ["pan_1658"]},
+				{"texto": "Desde que se cayó el internet.", "pistas": ["rou_0130"]}
+			]
+		},
+		{
+			"texto": "¿Quién está detrás?",
+			"opciones": [
+				{"texto": "El vecino que quiso entrar al Wi-Fi.", "pistas": ["rou_2040"]},
+				{"texto": "El casero: ADMIN entró desde su celular.", "pistas": ["rou_0705"], "correcta": true},
+				{"texto": "Nadie: es el modo ahorro automático.", "pistas": ["pan_1700"]}
+			]
+		}
+	]
+}

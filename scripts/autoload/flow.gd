@@ -18,6 +18,11 @@ const LEVELS := [
 		"case": "res://data/cases/caso_02.json",
 		"outro": "res://data/scenes/post_nivel_2.txt",
 	},
+	{
+		"pre": "res://data/scenes/pre_nivel_3.txt",
+		"case": "res://data/cases/caso_03.json",
+		"outro": "res://data/scenes/post_nivel_3.txt",
+	},
 ]
 ## Agradecimiento de la demo: sale en la tienda del último nivel.
 const DEMO_END := "res://data/scenes/fin_demo.txt"

@@ -1,0 +1,96 @@
+# Escena de historia: Pre-Nivel 3 (después de la tienda del caso 2)
+# Fuente: Google Doc "CanYouNiot?" > Escenas > Pre-Nivel 3
+# Formato: ver scripts/dialogue/dialogue_script.gd
+
+@personaje Mía = mia
+@personaje Presidente = presi
+@personaje Doménica = domenica
+@personaje Juan = juan
+
+# --- Ilustración 1: los tres en el tren ----------------------------------------
+@narracion Un mes después, miembros del club NIoT, entre ellos Mía, van de viaje a Cuenca por un evento de Gugol.
+@narracion Una vez termina el evento, la vicepresidenta Doménica, el presidente y Mía toman un tren subterráneo para viajar por la ciudad, tanto el aire bajo tierra como la iluminación tenue se mezclan para hacer que surja una conversación interesante.
+@tarjeta 8 de mayo de 2026 | 6:00 PM
+@musica night_in_venice 4 -9
+@fondo tren 3 0.085
+
+Presidente (dubitativo): “Dome, ¿estás segura de que este tren nos llevará al centro?”
+Doménica (confiada): “Confía en mí, presi, ¿cuándo he hecho algo que saliera mal?”
+Presidente (confiado): “Puedo pasarte una lista completa, si quieres.”
+Mía (melancolica): “*Suspiro* Extraño estar en mi depa junto a mi gatito.”
+Doménica (neutral): “¿Pudiste pagar la renta de este mes a tiempo, Mía?”
+Mía (avergonzada): “A duras penas, la casera incluso me llamó en la mañana del primer día del mes…”
+Mía (melancolica): “Ahora nomás me alcanza para un bolón, y seguramente sin queso.”
+Presidente (alegre): “Ya podrías haber donado algo de dinero al club.”
+Mía (enojada): “¿Tengo cara de ser una fundación de caridad?”
+Presidente (neutral): “Creo que tienes cara de no haber dormido bien estos días.”
+Doménica (dubitativa): “Es verdad, se te notan cada vez más las ojeras, ¿estás bien?”
+Doménica (neutral): “Si necesitas descansar, podemos ir ya al hotel, no debería estar muy lejos si vamos en tren.”
+Mía (aliviada): “Gracias chicos, pero creo que es solo un poquito de estrés, la semana de exámenes me comió viva.”
+Mía (dubitativa): “El otro día me desperté a las tres de la mañana, segura de que no había entregado algo.”
+Presidente (sorprendido): “¿Tan difícil fue el examen de estructuras que te dio pesadillas a mitad de la noche?”
+Mía (neutral): “Mientras me alcance el promedio para seguir siendo franja dos no me quejo.”
+Doménica (alegre): “¿No quieres subir a franja uno? Así agarras los cupos antes.”
+Presidente (enojado): “Sin presumir, Dome.”
+Mía (confiada): “*Suspiro* Tú eres franja tres, presi.”
+Presidente (confiado): “Las franjas son un constructo social de la universidad, por eso no me interesan.”
+Doménica (dubitativa): “Mmmm, ¿No te habías quejado porque no alcanzaste cupo en diseño de software?”
+Presidente (nervioso): “*Cof cof* Yo no sé nada de eso, estoy centrado en mi carrera secundaria como tejedor profesional.”
+Doménica (neutral): “Ya veo…”
+Mía (melancolica): “¿Podemos ir ya al hotel? No siento los dedos.”
+Doménica (nerviosa): “Sobre eso... Acaba de llegarme la confirmación de la reserva.”
+Doménica (nerviosa): “Es para el 8 de junio.”
+Presidente (dubitativo): “Bueno, otra más a la lista.”
+Mía (enojada): “No voy a pagar un centavo más en este viaje.”
+Doménica (alegre): “¡Tranquilos! Un amigo vive a una parada de aquí. Alquila un contenedor, tal vez pueda acogernos una noche.”
+Mía (sorprendida): “¿Un contenedor? ¿Como los de barco?”
+Doménica (confiada): “Sí, peroooooo... ¡está climatizado! Según él siempre está a 21 grados, ya no pasaremos frío.”
+Mía (emocionada): (21 grados… Debe ser el paraíso caído en esta ciudad.)
+Presidente (neutral): “Llámalo a ver qué te dice, no perdemos nada intentándolo, eso sí, tenemos que bajarnos por si acaso nos dice que sí.”
+
+@musica_fin 2.5
+@negro 2
+@narracion Doménica llama por teléfono a su amigo a preguntar por el contenedor.
+Doménica (alegre): “¡Dice que sí! Solo pide que vayamos bien abrigados.”
+Mía (dubitativa): “¿Por qué? ¿No se supone que es climatizado?”
+Doménica (nerviosa): “Eeeh…”
+Mía (enojada): (No. Puede. Ser.)
+
+# --- Ilustración 2: todos afuera del contenedor ---------------------------------
+# Falta la ilustración: por ahora va en negro. Al tenerla, agregar aquí
+# "@fondo contenedor 3 0.085" después de la tarjeta.
+@narracion Todos llegan al lugar, donde se encuentra el amigo de Doménica, curiosamente con abrigo y un gorro… ¿para el frío de su casa?
+@tarjeta 8 de mayo de 2026 | 7:00 PM
+@musica vibing_over_venus 3 0
+
+Doménica (alegre): “JUAAAAAN, cuánto tiempo, ¿cómo has estado?”
+Juan (temblando): “Estoy seguro de que bien, creo.”
+Doménica (dubitativa): “¿El casero no dirá nada por quedarnos a dormir hoy?”
+Presidente (sorprendido): “¿Hay caseros de contenedores?”
+Mía (neutral): “Presi, en este país hay caseros hasta de parqueaderos.”
+Juan (alegre): “No se preocupen, él nunca está por las noches. Siempre dice que va a salir y aparece en la mañana.”
+Presidente (confiado): “Conozco a alguien a quien le gustan los misterios. *Observa de reojo a Mía*”
+Mía (enojada): (Ni lo pienses.)
+Juan (temblando): “Pasen, pero no se quiten nada. Aquí adentro hace más frío que afuera.”
+
+@musica_fin 2
+@esperar 1.2
+@musica on_the_ground 3 -7
+Mía (dubitativa): “¿No estaba climatizado?”
+Juan (neutral): “Eso dice la app. Mira.”
+Mía (sorprendida): “21 grados... Juan, estoy viendo mi propio aliento.”
+Juan (aliviado): “¡Gracias! ¡Por fin alguien más lo ve!”
+Juan (triste): “El casero dice que exagero, que los de la Costa nos congelamos con nada.”
+Doménica (dubitativa): “¿Y si el sensor está dañado?”
+Juan (neutral): “Él mismo lo revisó. Es buena gente, hasta me instaló la app.”
+Juan (triste): “Pago 70 dólares extra al mes por la calefacción, y ya van cuatro meses.”
+Mía (sorprendida): (Doscientos ochenta dólares por dormir en una nevera.)
+Presidente (confiado): “Mía...”
+Mía (enojada): “No.”
+Presidente (neutral): “Mía, él también vive con lo justo.”
+Mía (melancolica): “...”
+Juan (temblando): “Si compruebas que la calefacción no sirve, me tienen que devolver esa plata. Sería toda tuya.”
+Mía (deduciendo): (Vine a descansar... pero nadie debería pagar por pasar frío.)
+Mía (confiada): “Pásame el acceso a la app. Y una cobija.”
+Doménica (sorprendida): “¿Una?”
+Mía (neutral): “Dos.”
