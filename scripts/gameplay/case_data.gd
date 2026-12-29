@@ -43,6 +43,7 @@ func make_clue(sensor_id: String, index: int) -> Dictionary:
 		"fecha": e.fecha,
 		"hora": e.hora,
 		"texto": e.texto,
+		"corto": UI.short_time(e.fecha, e.hora, info.get("dias", [])),
 		"detalle": e.get("detalle", ""),
 		"orden": UI.sort_key(e.fecha, e.hora) + "|%s:%02d" % [sensor_id, index],
 	}

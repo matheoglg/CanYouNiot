@@ -313,6 +313,27 @@ def drop(full):
     return img
 
 
+def thermometer(full):
+    """Termómetro del medidor de temperatura (la escena recorta el lleno)."""
+    img = Image.new("RGBA", (32, 50), CLEAR)
+    d = ImageDraw.Draw(img)
+    dark, red, light = (16, 18, 36, 255), (206, 62, 62, 255), (244, 134, 120, 255)
+
+    def shape(k, color):
+        d.rounded_rectangle([10 + k, k, 21 - k, 40], 6 - k, fill=color)
+        d.ellipse([5 + k, 28 + k, 26 - k, 49 - k], fill=color)
+
+    shape(0, PURPLE)
+    shape(1, CYAN)
+    shape(3, red if full else dark)
+    if full:
+        d.rectangle([14, 6, 14, 30], fill=light)
+        d.rectangle([11, 35, 12, 38], fill=light)
+    for y in range(6, 28, 5):
+        d.rectangle([24, y, 27, y], fill=CYAN_DARK)
+    return img
+
+
 def seven_segment():
     """Dígitos 0-9 de 7 segmentos (27x46 c/u) con los segmentos apagados."""
     w, h, t = 27, 46, 5
@@ -394,6 +415,92 @@ ICONS = {
 }
 
 
+# Iconos sin referencia, dibujados aquí (se cambian al tener el arte):
+# cada letra es un color; "." es transparente.
+INK = {"k": (22, 24, 40), "g": (120, 130, 152), "l": (184, 194, 212), "w": (226, 232, 242),
+       "d": (70, 78, 102), "r": (206, 62, 62), "o": (240, 150, 70), "y": (250, 214, 110),
+       "v": (72, 214, 110), "c": (110, 200, 226), "n": (34, 44, 70)}
+DRAWN = {
+    "temperatura": """
+......kkkk......
+.....klwwlk.....
+.....klwwlk.kk..
+.....klwwlkkddk.
+.....klrrlk.kk..
+.....klrrlkkkk..
+.....klrrlkdddk.
+.....klrrlkkkk..
+.....klrrlk.kk..
+.....klrrlkkddk.
+....kllrrllkkk..
+...klrrrrrrlk...
+...klrywrrrlk...
+...klrrrrrrlk...
+....klrrrrlk....
+.....kkkkkk.....""",
+    "calefactor": """
+................
+.kkkkkkkkkkkkkk.
+klwwwwwwwwwwwwlk
+klkkkkkkkkklllgk
+klkooyooyoklvlgk
+klkkkkkkkkklllgk
+klkooyooyoklkkgk
+klkkkkkkkkklkdgk
+klkooyooyoklkkgk
+klkkkkkkkkklllgk
+klllllllllllllgk
+kggggggggggggggk
+.kkkkkkkkkkkkkk.
+..kdk......kdk..
+..kkk......kkk..
+................""",
+    "medidor": """
+...kkkkkkkkkk...
+..klwwwwwwwwlk..
+.klkkkkkkkkkklk.
+.klknnnnnnnnklk.
+.klkncnccncnklk.
+.klknnnnnnnnklk.
+.klkkkkkkkkkklk.
+.kllllllyylllgk.
+.kllllllyylllgk.
+.kllllyyyylllgk.
+.kllllllyylllgk.
+.klllllyylllvgk.
+.kggggggggggggk.
+..kkkkkkkkkkkk..
+.....kd..dk.....
+.....kk..kk.....""",
+    "panel": """
+.kkkkkkkkkkkkkk.
+klggggggggggggdk
+kgkkkkkkkkkkkkdk
+kgknnnnnnnnnnkdk
+kgknccccccnvnkdk
+kgknnnnnnnnnnkdk
+kgkncccccnnnnkdk
+kgknnnnnnnnnnkdk
+kgkncccccccnnkdk
+kgknnnnnnnnnnkdk
+kgknccccnnnonkdk
+kgknnnnnnnnnnkdk
+kgkkkkkkkkkkkkdk
+kddddddlldddddkk
+.kkkkkkkkkkkkkk.
+................""",
+}
+
+
+def drawn(rows):
+    img = Image.new("RGBA", (18, 18), CLEAR)
+    for y, row in enumerate(rows.strip("\n").split("\n")):
+        for x, ch in enumerate(row):
+            if ch in INK:
+                img.putpixel((x + 1, y + 1), (*INK[ch], 255))
+    return img
+
+
 def main():
     save(hud_bg(), "hud_bg.png", OUT)
     frame = hud_frame()
@@ -416,6 +523,10 @@ def main():
         for suffix in ("", "_hover", "_pressed", "_disabled"):
             img = Image.open(OUT / f"arrow_{side}{suffix}.png").transpose(Image.Transpose.ROTATE_270)
             save(img, f"arrow_{turned}{suffix}.png", OUT)
+    for key, rows in DRAWN.items():
+        save(drawn(rows), f"icon_{key}.png", OUT)
+    save(thermometer(False), "thermo_empty.png", OUT)
+    save(thermometer(True), "thermo_full.png", OUT)
     save(wifi(), "wifi.png", OUT)
     save(drop(False), "drop_empty.png", OUT)
     save(drop(True), "drop_full.png", OUT)

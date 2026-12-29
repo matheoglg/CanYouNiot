@@ -1,7 +1,7 @@
 class_name GaugeView
 extends Control
 ## Vista "medidor" del visor: la lectura elegida en números de 7 segmentos,
-## una gota que se llena según el valor, cuánto cambió desde la lectura
+## una gota (o un termómetro, si la "unidad" es °C) que se llena según el valor, cuánto cambió desde la lectura
 ## anterior y la curva completa. Los puntos de la curva se pueden clickear.
 ## Cada evento del sensor lleva "valor" (0 a 99).
 
@@ -10,6 +10,10 @@ signal picked(index: int)
 const DIGITS := preload("res://assets/sprites/gameplay/digits.png")
 const DROP_EMPTY := preload("res://assets/sprites/gameplay/drop_empty.png")
 const DROP_FULL := preload("res://assets/sprites/gameplay/drop_full.png")
+const THERMO_EMPTY := preload("res://assets/sprites/gameplay/thermo_empty.png")
+const THERMO_FULL := preload("res://assets/sprites/gameplay/thermo_full.png")
+## Grados que marca el termómetro vacío y lleno.
+const THERMO_RANGE := Vector2(0, 30)
 const DIGIT := Vector2(27, 46)
 const DROP_POS := Vector2(76, 14)
 const DIGITS_POS := Vector2(126, 16)
@@ -18,6 +22,7 @@ const CURVE := Rect2(16, 82, 285, 42)
 var _events: Array = []
 var _is_marked: Callable
 var _index := 0
+var _unit := "%"
 var _hover := -1
 var _shown := 0.0
 var _tween: Tween
@@ -29,7 +34,8 @@ func _init() -> void:
 		queue_redraw())
 
 
-func setup(events: Array, is_marked: Callable) -> void:
+func setup(events: Array, is_marked: Callable, unit := "%") -> void:
+	_unit = unit
 	_events = events
 	_is_marked = is_marked
 	_index = 0
@@ -56,14 +62,19 @@ func _point(i: int) -> Vector2:
 	for e: Dictionary in _events:
 		lo = minf(lo, e.valor)
 		hi = maxf(hi, e.valor)
+	if is_equal_approx(lo, hi):   # línea recta: va al centro
+		lo -= 1.0
+		hi += 1.0
 	return Vector2(
 			CURVE.position.x + CURVE.size.x * (_minutes(i) - t0) / maxf(1.0, t1 - t0),
 			CURVE.end.y - CURVE.size.y * (_events[i].valor - lo) / maxf(1.0, hi - lo)).round()
 
 
+## Minutos corridos, contando el día (la noche cruza la medianoche).
 func _minutes(i: int) -> float:
 	var p: PackedStringArray = _events[i].hora.split(":")
-	return p[0].to_float() * 60.0 + p[1].to_float()
+	var d: PackedStringArray = _events[i].fecha.split("/")
+	return (d[1].to_float() * 31.0 + d[0].to_float()) * 1440.0 + p[0].to_float() * 60.0 + p[1].to_float()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -98,17 +109,20 @@ func _draw() -> void:
 	if _events.is_empty():
 		return
 	# gota: la llena se recorta desde abajo según el valor
-	draw_texture(DROP_EMPTY, DROP_POS)
-	var size_px := DROP_FULL.get_size()
-	var cut := roundf(size_px.y * (1.0 - _shown / 100.0))
-	draw_texture_rect_region(DROP_FULL, Rect2(DROP_POS + Vector2(0, cut), size_px - Vector2(0, cut)),
+	var degrees := _unit == "°C"
+	var full: Texture2D = THERMO_FULL if degrees else DROP_FULL
+	var level := inverse_lerp(THERMO_RANGE.x, THERMO_RANGE.y, _shown) if degrees else _shown / 100.0
+	draw_texture(THERMO_EMPTY if degrees else DROP_EMPTY, DROP_POS)
+	var size_px := full.get_size()
+	var cut := roundf(size_px.y * (1.0 - clampf(level, 0.0, 1.0)))
+	draw_texture_rect_region(full, Rect2(DROP_POS + Vector2(0, cut), size_px - Vector2(0, cut)),
 			Rect2(0, cut, size_px.x, size_px.y - cut))
 	var v := clampi(roundi(_shown), 0, 99)
 	for k in 2:
 		var digit := v / 10 if k == 0 else v % 10
 		draw_texture_rect_region(DIGITS, Rect2(DIGITS_POS + Vector2(k * 32, 0), DIGIT),
 				Rect2(digit * DIGIT.x, 0, DIGIT.x, DIGIT.y))
-	draw_string(UI.FONT, DIGITS_POS + Vector2(68, 22), "%", HORIZONTAL_ALIGNMENT_LEFT, -1, 32,
+	draw_string(UI.FONT, DIGITS_POS + Vector2(68, 22), _unit, HORIZONTAL_ALIGNMENT_LEFT, -1, 32,
 			UI.CYAN_LIGHT)
 	# cambio desde la lectura anterior
 	if _index > 0:

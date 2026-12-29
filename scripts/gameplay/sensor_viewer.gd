@@ -159,7 +159,8 @@ func show_sensor(id: String) -> void:
 	# el medidor siempre muestra una lectura; las listas esperan a que se elija
 	_selected = 0 if _view() == "medidor" else -1
 	if _view() == "medidor":
-		_gauge.setup(_events(), func(i: int) -> bool: return _is_marked.call(id, i))
+		_gauge.setup(_events(), func(i: int) -> bool: return _is_marked.call(id, i),
+				_sensor.get("unidad", "%"))
 	_refresh()
 
 
@@ -231,9 +232,8 @@ func _refresh() -> void:
 		var row := _rows[i]
 		row.visible = has and not gauge and idx < evs.size()
 		if row.visible:
-			# un registro de otro año muestra el año en lugar de la hora
-			var day: PackedStringArray = evs[idx].fecha.split("/")
-			(row.get_node("Time") as Label).text = "[%s]" % (day[2] if day.size() > 2 else evs[idx].hora)
+			(row.get_node("Time") as Label).text = "[%s]" % UI.short_time(evs[idx].fecha,
+					evs[idx].hora, _case.info.get("dias", []))
 			(row.get_node("Text") as Label).text = evs[idx].texto
 			(row.get_node("Ip") as Label).text = evs[idx].get("ip", "")
 	if gauge and has:

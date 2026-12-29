@@ -130,6 +130,15 @@ static func arrow(side: String) -> TextureButton:
 	return b
 
 
+## Lo que se ve de un registro en listas y tarjetas: la hora; el año si es de
+## otro año; o el día si queda fuera de los del caso ("dias" en su JSON).
+static func short_time(fecha: String, hora: String, days: Array) -> String:
+	var p := fecha.split("/")
+	if p.size() > 2:
+		return p[2]
+	return hora if days.is_empty() or days.has(fecha) else fecha
+
+
 ## La misma flecha con una zona de clic más grande que el dibujo.
 static func big_arrow(side: String) -> TextureButton:
 	var b := arrow(side)
