@@ -288,11 +288,9 @@ func _fill_right() -> void:
 	for c in _right.get_children():
 		c.queue_free()
 	var line := 0
-	for qi in _case.questions.size():
+	for qi in range(_first_question(), _last_question() + 1):
 		var q: Dictionary = _case.questions[qi]
 		var a: Dictionary = _answers[qi]
-		if not a.done and qi > _current_question():
-			break
 		var qtext := "%d. %s" % [qi + 1, q.texto]
 		_right.add_child(_ink(qtext, UI.INK, Vector2(RIGHT_X, _line_y(line)), RIGHT_W))
 		line += _text_lines(qtext, RIGHT_W)
@@ -328,6 +326,31 @@ func _fill_right() -> void:
 	_conclude.disabled = not all_answered()
 	_conclude.mouse_default_cursor_shape = Control.CURSOR_ARROW if _conclude.disabled \
 			else Control.CURSOR_POINTING_HAND
+
+
+## La pregunta actual es la última que se ve; la siguiente espera a que se
+## recoja la que se acaba de responder.
+func _last_question() -> int:
+	return _just_answered if _just_answered >= 0 \
+			else mini(_current_question(), _case.questions.size() - 1)
+
+
+## Si todo no cabe en la página, se ocultan las respondidas más antiguas.
+func _first_question() -> int:
+	var last := _last_question()
+	var total := 0
+	for qi in range(last, -1, -1):
+		var q: Dictionary = _case.questions[qi]
+		var opts: Array = q.get("opciones", [])
+		total += _text_lines("%d. %s" % [qi + 1, q.texto], RIGHT_W)
+		if _answers[qi].done and qi != _just_answered:
+			total += _text_lines("> " + opts[CaseData.correct_option(q)].texto, RIGHT_W - 4)
+		else:
+			for o: Dictionary in opts:
+				total += _text_lines("- " + o.texto, RIGHT_W - 4)
+		if total > RIGHT_LINES:
+			return mini(qi + 1, last)
+	return 0
 
 
 func _current_question() -> int:
