@@ -18,6 +18,7 @@ from PIL import Image
 
 from common import H, ROOT, W, save
 from gen_container import cool_down
+import scene_fix
 
 SRC = ROOT / "tools/art/ref/scenes"
 OUT = ROOT / "assets/sprites/scenes"
@@ -51,6 +52,8 @@ def main():
             y += s.height
         if stem == "Escena_Interior":
             out = heater_off(out)
+        if stem.removeprefix("Escena_").lower() in scene_fix.FIXES:
+            out = Image.fromarray(scene_fix.fix(stem.removeprefix("Escena_").lower(), np.array(out), W, H).copy())
         save(out, stem.removeprefix("Escena_").lower() + ".png", OUT)
         print(f"  {out.width // W * (out.height // H)} cuadros en {len(sheets)} hojas")
     for path in sorted(SRC.glob("Escena_*.png")):

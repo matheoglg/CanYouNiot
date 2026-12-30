@@ -75,7 +75,7 @@ python gen_hat.py          # sombrero cursor
 python gen_bubble.py       # globo de diálogo
 python gen_dialogue_box.py # caja de diálogo, pestaña del nombre, marco del retrato
 python import_portraits.py # retratos de diálogo
-python import_scene.py     # ilustraciones de las escenas de historia
+python import_scene.py     # ilustraciones de las escenas de historia (y sus arreglos, scene_fix.py)
 python gen_office.py       # oficina NIoT (Mía, café, tuppers, letrero) desde ref/office/
 python gen_gameplay_ui.py  # marcos, botones, iconos y cursores de la investigación
 python gen_shop.py         # tienda, objetos de la oficina y menú de opciones
