@@ -197,12 +197,31 @@ def fix_train(frames):
 
 # --- Oficina de noche: el presidente y Mía ------------------------------------------
 
+def hold(frames, still, line=None, boxes=(), x_from=0, y_from=0):
+    """Deja quieto lo que no se mueve (ventana, sofá, puerta): el original lo
+    ondulaba junto con el personaje. line: puntos (x, y); todo lo que está por
+    encima de esa línea, desde x_from e y_from, sale del cuadro still."""
+    h, w = still.shape[:2]
+    yy, xx = np.mgrid[:h, :w]
+    m = np.zeros((h, w), bool)
+    if line:
+        top = np.interp(xx[0], [p[0] for p in line], [p[1] for p in line])
+        m |= (yy < top[None, :]) & (yy >= y_from) & (xx >= x_from) & (xx < line[-1][0])
+    for x0, y0, x1, y1 in boxes:
+        m[y0:y1, x0:x1] = True
+    out = [f.copy() for f in frames]
+    for f in out:
+        f[m] = still[m]
+    return out
+
+
 def fix_presi_door(frames, at):
     ref = {20: frames[20]}
     eyes = [dict(box=(37, 126, 42, 129), shut=[128, 129, 129, 129, 129, 128], half=[127] * 6),
             dict(box=(47, 127, 52, 130), shut=[129, 130, 130, 130, 130, 129], half=[128] * 6)]
-    return crisp(frames, (2, 92, 92, 245), ref, blink(at, ref, eyes, (145, 197, 254), (24, 26, 44)),
-                 face=(33, 121, 53, 135))
+    out = crisp(frames, (2, 92, 92, 245), ref, blink(at, ref, eyes, (145, 197, 254), (24, 26, 44)),
+                face=(33, 121, 53, 135))
+    return hold(out, frames[20], boxes=((59, 118, 75, 142), (61, 190, 76, 212)))
 
 
 def fix_awake(frames):
@@ -218,11 +237,19 @@ def fix_awake(frames):
     alt = blink((4, 40), ref, eyes, skin, lash)
     alt.update(blink((18,), ref, eyes, skin, lash, hold=7))   # se le cierran de sueño
     out = crisp(frames, (100, 140, 400, 280), ref, alt, face=(147, 174, 174, 202))
+    out = hold(out, frames[0], x_from=178, y_from=140, line=[
+        (178, 148), (184, 155), (190, 162), (194, 168), (200, 173), (206, 180), (212, 182), (222, 191),
+        (232, 197), (245, 199), (262, 197), (275, 192), (290, 191), (300, 194), (312, 201), (325, 209),
+        (335, 216), (350, 216), (360, 219), (378, 222), (390, 225)])
     return fix_presi_door(out, (10, 31))
 
 
 def fix_asleep(frames):
     out = crisp(frames, (100, 140, 400, 280), {0: frames[0]})
+    out = hold(out, frames[0], x_from=165, y_from=140, line=[
+        (165, 194), (186, 199), (192, 196), (205, 192), (212, 190), (222, 193), (232, 197), (245, 198),
+        (260, 196), (272, 192), (285, 189), (300, 191), (312, 198), (325, 208), (335, 215), (350, 215),
+        (360, 220), (378, 221), (390, 225)])
     return fix_presi_door(out, (10, 31))
 
 
