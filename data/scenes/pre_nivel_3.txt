@@ -95,7 +95,7 @@ Juan (alegre): “Bien, entonces ustedes dos pueden ir, hasta eso Mía se organi
 @musica_fin 2.5
 @negro 2
 @narracion Juan y Mía entran al contenedor, Doménica y el presidente ya se fueron a visitar las alturas de esta ciudad helada.
-@narracion Apenas al entrar Mía ya siente cómo sus manos se sienten igual o peor que al estar afuera.
+@narracion Apenas al entrar, Mía nota que sus manos están igual o peor que afuera.
 
 # --- Ilustración 3: Mía y Juan dentro del contenedor ----------------------------
 @musica surprising 3 -6.5
