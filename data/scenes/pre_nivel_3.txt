@@ -11,7 +11,7 @@
 @narracion Un mes después, miembros del club NIoT, entre ellos Mía, van de viaje a Cuenca por un evento de Gugol.
 @narracion Una vez termina el evento, la vicepresidenta Doménica, el presidente y Mía toman un tren subterráneo para viajar por la ciudad, tanto el aire bajo tierra como la iluminación tenue se mezclan para hacer que surja una conversación interesante.
 @tarjeta 8 de mayo de 2026 | 6:00 PM
-@musica night_in_venice 4 -9
+@musica buenos_aires_after_dark 4 -6.5
 @fondo tren 3 0.085
 
 Presidente (dubitativo): “Dome, ¿estás segura de que este tren nos llevará al centro?”
@@ -57,40 +57,76 @@ Doménica (nerviosa): “Eeeh…”
 Mía (enojada): (No. Puede. Ser.)
 
 # --- Ilustración 2: todos afuera del contenedor ---------------------------------
-# Falta la ilustración: por ahora va en negro. Al tenerla, agregar aquí
-# "@fondo contenedor 3 0.085" después de la tarjeta.
-@narracion Todos llegan al lugar, donde se encuentra el amigo de Doménica, curiosamente con abrigo y un gorro… ¿para el frío de su casa?
+@narracion Todos llegan al lugar, donde se encuentra el amigo de Doménica, curiosamente con abrigo y una bufanda… ¿para el frío de su casa?
 @tarjeta 8 de mayo de 2026 | 7:00 PM
-@musica vibing_over_venus 3 0
+@musica noir_jazz_detective 3 -11
+@fondo contenedor 3 0.085
 
 Doménica (alegre): “JUAAAAAN, cuánto tiempo, ¿cómo has estado?”
 Juan (temblando): “Estoy seguro de que bien, creo.”
 Doménica (dubitativa): “¿El casero no dirá nada por quedarnos a dormir hoy?”
 Presidente (sorprendido): “¿Hay caseros de contenedores?”
-Mía (neutral): “Presi, en este país hay caseros hasta de parqueaderos.”
-Juan (alegre): “No se preocupen, él nunca está por las noches. Siempre dice que va a salir y aparece en la mañana.”
+Mía (neutral): “Presi, en este país hay dueños de cualquier cosa...”
+Juan (alegre): “No se preocupen, él nunca está por las noches. Siempre dice que va a salir y aparece en la mañana, es todo un misterio.”
 Presidente (confiado): “Conozco a alguien a quien le gustan los misterios. *Observa de reojo a Mía*”
 Mía (enojada): (Ni lo pienses.)
-Juan (temblando): “Pasen, pero no se quiten nada. Aquí adentro hace más frío que afuera.”
+Juan (temblando): “Pueden pasar, pero no se quiten nada. Aquí adentro hace más frío que afuera.”
+Mía (dubitativa): “¿No debería ser al revés?”
+Mía (deduciendo): (Entonces por eso dijo que vengamos abrigados.)
+Doménica (nerviosa): “Debes estar bromeando, sí o qué, Juan es todo un bromista, ¿verdad?”
+Juan (neutral): “…”
+Doménica (nerviosa): “…¿Verdad?”
+Presidente (neutral): “Creo que eso es un no.”
+Juan (triste): “Sinceramente no sé por qué pasa, pero no estoy mintiendo.”
+Juan (triste): “Hasta enero se sentía como un hogar, ahora parece que vivo en un iglú.”
+Mía (deduciendo): “¿Puedo revisar? A lo mejor es alguna falla del calefactor.”
+Juan (neutral): “No creo, lo reporté y parece que está todo bien con él.”
+Presidente (confiado): “Entonces deberíamos entrar a verlo.”
+Doménica (dubitativa): “Oigan, sé que dijimos que vendríamos a pasar la noche aquí pero…”
+Doménica (alegre): “TENGO QUE IR A VISITAR EL TURI.”
+Doménica (confiada): “No puedo volver a Guayaquil sin antes conocer ese mirador tan hermoso.”
+Presidente (nervioso): “Pero tenemos que…”
+Mía (enojada): “Presidente.”
+Presidente (aliviado): “… *Suspiro* Bien, te acompañaré Dome, pero más te vale comprarme un canelazo.”
+Doménica (alegre): “Yay, entonces vamos avanzando, ¿te quedas Mía?”
+Mía (melancolica): “Sí, quiero descansar un poco, soy bastante friolenta, allá arriba me voy a congelar.”
+Juan (alegre): “Bien, entonces ustedes dos pueden ir, hasta eso Mía se organiza con sus cosas aquí adentro.”
 
-@musica_fin 2
-@esperar 1.2
-@musica on_the_ground 3 -7
-Mía (dubitativa): “¿No estaba climatizado?”
+@musica_fin 2.5
+@negro 2
+@narracion Juan y Mía entran al contenedor, Doménica y el presidente ya se fueron a visitar las alturas de esta ciudad helada.
+@narracion Apenas al entrar Mía ya siente cómo sus manos se sienten igual o peor que al estar afuera.
+
+# --- Ilustración 3: Mía y Juan dentro del contenedor ----------------------------
+@musica surprising 3 -6.5
+@fondo interior 3 0.085
+
+Mía (dubitativa): “¿Este es el lugar que se supone está climatizado?”
 Juan (neutral): “Eso dice la app. Mira.”
-Mía (sorprendida): “21 grados... Juan, estoy viendo mi propio aliento.”
-Juan (aliviado): “¡Gracias! ¡Por fin alguien más lo ve!”
+Mía (sorprendida): “21 grados... Oye, estoy viendo mi propio aliento.”
+Juan (aliviado): “¿Oh? Por fin alguien más lo ve.”
 Juan (triste): “El casero dice que exagero, que los de la Costa nos congelamos con nada.”
-Doménica (dubitativa): “¿Y si el sensor está dañado?”
-Juan (neutral): “Él mismo lo revisó. Es buena gente, hasta me instaló la app.”
-Juan (triste): “Pago 70 dólares extra al mes por la calefacción, y ya van cuatro meses.”
-Mía (sorprendida): (Doscientos ochenta dólares por dormir en una nevera.)
-Presidente (confiado): “Mía...”
-Mía (enojada): “No.”
-Presidente (neutral): “Mía, él también vive con lo justo.”
-Mía (melancolica): “...”
-Juan (temblando): “Si compruebas que la calefacción no sirve, me tienen que devolver esa plata. Sería toda tuya.”
+Mía (deduciendo): “¿Y si el sensor está dañado?”
+Juan (neutral): “Él mismo lo revisó. Es buena gente, hasta me instaló la app para revisar todo.”
+Mía (neutral): “¿Tienes una computadora? Para revisar, digo.”
+Juan (alegre): “Ahí en la mesa está mi laptop, puedes usarla si quieres.”
+Mía (sorprendida): “Wow, incluso llevas las cuentas, se nota que vas con las justas también.”
+Juan (neutral): “¿También? ¿Estás metiéndome en tu mismo saco?”
+Mía (avergonzada): “Oye, recién nos conocemos… Pero bueno, lo siento.”
+Juan (alegre): “No pasa nada, sé que esos muchachos no tendrían malos amigos.”
+Mía (dubitativa): “Volviendo a lo que estábamos, ¿De verdad pagas esto por la calefacción? (Esto parece una hoja de gastos.)”
+Juan (triste): “Sí, 60 dólares extra al mes por la calefacción, y ya van cuatro meses.”
+Mía (sorprendida): (Doscientos cuarenta dólares por dormir en una nevera.)
+Juan (temblando): “Si compruebas que la calefacción no sirve, me tienen que devolver ese dinero. Tal vez podría darte la mitad.”
 Mía (deduciendo): (Vine a descansar... pero nadie debería pagar por pasar frío.)
 Mía (confiada): “Pásame el acceso a la app. Y una cobija.”
-Doménica (sorprendida): “¿Una?”
+Juan (neutral): “¿Una?”
 Mía (neutral): “Dos.”
+
+@negro 2
+@narracion Después de media hora configurando todo, Mía está lista para verificar qué pasa dentro de ese pequeño cubo de hielo.
+
+Juan (neutral): “Mía, voy a salir a cubrir mi turno en una panadería, tal vez vuelva de madrugada, te dejo las llaves por si acaso.”
+Mía (confiada): “No te preocupes, igual estaré aquí hasta que regresen los demás.”
+@musica_fin 3
+Mía (melancolica): “Bien, empecemos, esto de trabajar en pleno viaje no es lo mío…”
