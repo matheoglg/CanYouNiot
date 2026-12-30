@@ -35,6 +35,9 @@ FONT = str(ROOT / "assets/fonts/m5x7.ttf")
 # corrimiento de cada objeto (px de la base 864x1152). El ventilador sube
 # para que no lo corte el borde de abajo del panel.
 SHIFT = {"ventilador": (0, -46)}
+# (escala, x del centro, y de la base) en la base. La casita va encima del mueble
+# de los cajones, que es angosto: a tamaño completo se salía hacia el vidrio.
+FIT = {"casita": (0.74, 834, 743)}
 OBJECTS = ("gorro", "pulsera", "ventilador", "tulipan", "casita", "arduino")
 
 # rejilla en la que está dibujado cada icono y tamaño máximo en la tarjeta
@@ -205,6 +208,22 @@ def clean_object(name, im):
     return im
 
 
+def fit(im, scale, cx, bottom):
+    """Reduce el objeto y lo apoya con el centro en cx y la base en bottom."""
+    ys, xs = np.nonzero(im[..., 3])
+    obj = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32)
+    a = obj[..., 3:] / 255
+    size = (round(obj.shape[1] * scale), round(obj.shape[0] * scale))
+    col = cv2.resize(obj[..., :3] * a, size, interpolation=cv2.INTER_AREA)
+    al = cv2.resize(a, size, interpolation=cv2.INTER_AREA)[..., None]
+    out = np.zeros_like(im)
+    x0, y0 = cx - size[0] // 2, bottom - size[1]
+    w = min(size[0], im.shape[1] - x0)
+    part = np.dstack([col / np.maximum(al, 1e-3), (al > 0.5) * 255.0])
+    out[y0:y0 + size[1], x0:x0 + w] = np.clip(part, 0, 255)[:, :w]
+    return out
+
+
 def office_objects():
     base = cv2.imread(str(office.REF / "fondo_base.png"), cv2.IMREAD_COLOR)
     layout = {}
@@ -212,6 +231,8 @@ def office_objects():
         im = clean_object(name, cv2.imread(str(OBJ_REF / f"{name}.png"), cv2.IMREAD_UNCHANGED))
         dx, dy = SHIFT.get(name, (0, 0))
         im = np.roll(im, (dy, dx), (0, 1))
+        if name in FIT:
+            im = fit(im, *FIT[name])
         a = im[..., 3:].astype(np.float32) / 255
         comp = (im[..., :3] * a + base * (1 - a)).astype(np.uint8)
         small = office.shrink(comp)
