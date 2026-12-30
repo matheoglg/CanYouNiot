@@ -8,7 +8,7 @@ El concepto completo del juego está en [`docs/CONCEPTO.md`](docs/CONCEPTO.md).
 Estado actual: **intro con el logo de NIoT, menú principal, escena de historia
 Pre-Nivel 1, investigación del caso 1, tienda, escenas Pre-Nivel 2, investigación del
 caso 2, escenas Post-Nivel 2 y Pre-Nivel 3, investigación del caso 3 y menú de
-opciones**. Faltan la ilustración del contenedor por fuera y la escena final del caso 3
+opciones**. Falta la escena final del caso 3
 (`post_nivel_3.txt` solo muestra el pago).
 
 ## Flujo al iniciar
@@ -134,7 +134,7 @@ se dividen solos en varias cajas.
   - `juan`: alegre, aliviado, neutral, temblando, triste.
 - **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
-  Si es una cuadrícula de cuadros de 1024×576 la deja tal cual y la escena la muestra a
+  Si es una cuadrícula de cuadros de 1024×576 o 448×252 la deja tal cual y la escena la muestra a
   la resolución de la ventana. Las de 640×360 pueden venir en varias hojas
   (`Escena_<Nombre>_hoja1.png`, `_hoja2.png`…).
 - **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,
@@ -232,6 +232,15 @@ oficina están en el nodo `Office` de `investigation.tscn`.
 - Música de la investigación: *Cool Vibes*, *Niles Blues*, *OctoBlues* y
   *Opportunity Walks*, Kevin MacLeod ([incompetech.com](https://incompetech.com)),
   CC BY 4.0. Normalizadas a -22 LUFS.
+- Música de la oficina en la llamada: *Dark Jazz Music (No Copyright)*, Ribhav Agrawal ([Pixabay](https://pixabay.com)).
+- Música de Mía durmiendo y despertando: *Jazz Restaurant*, Alex Morgan ([Pixabay](https://pixabay.com)).
+- Música del tren: *Buenos Aires After Dark*, autor anónimo ([Pixabay](https://pixabay.com)).
+- Música de afuera del contenedor: *Noir Jazz Detective: Midnight Mystery*,
+  Alex Morgan ([Pixabay](https://pixabay.com)).
+- Música de adentro del contenedor: *Surprising*, Mircea Iancu ([Pixabay](https://pixabay.com)).
+- También en la investigación: *Accordion and Guitar Whispers (Dark Jazz)*,
+  Mircea Iancu, y *Jazz Late Night Club*, Alex Morgan ([Pixabay](https://pixabay.com)).
+  El volumen se empareja en `music.gd` (`PLAYLIST_TRIM`).
 - Efectos de sonido: CC0 (dominio público).
 - Radio policial: sin autor que acreditar.
 - Fuente **Tiny5** (The Tiny5 Project Authors), SIL Open Font License 1.1
