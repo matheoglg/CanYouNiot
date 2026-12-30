@@ -11,13 +11,21 @@ const OFFICE_PLAYLIST := [
 	"res://assets/audio/music/niles_blues.ogg",
 	"res://assets/audio/music/octoblues.ogg",
 	"res://assets/audio/music/opportunity_walks.ogg",
+	"res://assets/audio/music/accordion_and_guitar_whispers.ogg",
+	"res://assets/audio/music/jazz_late_night_club.ogg",
 ]
+## Ajuste en dB de las canciones que vienen más fuertes que el resto de la lista.
+const PLAYLIST_TRIM := {
+	"res://assets/audio/music/accordion_and_guitar_whispers.ogg": -6.5,
+	"res://assets/audio/music/jazz_late_night_club.ogg": -12.5,
+}
 const OFFICE_DB := -2.0
 const SILENT_DB := -60.0
 
 var _player := AudioStreamPlayer.new()
 var _tween: Tween
 var _target_db := 0.0
+var _playlist_db := 0.0
 var _playlist: Array = []
 var _queue: Array = []
 var _last := ""
@@ -35,7 +43,7 @@ func play_playlist(paths: Array, fade_in := 0.0, volume_db := 0.0) -> void:
 	_kill_tween()
 	_playlist = paths.duplicate()
 	_queue = []
-	_target_db = volume_db
+	_playlist_db = volume_db
 	_play_next(fade_in)
 
 
@@ -52,6 +60,7 @@ func _play_next(fade_in: float) -> void:
 			_queue.push_back(_queue.pop_front())
 	var path: String = _queue.pop_front()
 	_last = path
+	_target_db = _playlist_db + float(PLAYLIST_TRIM.get(path, 0.0))
 	var stream := load(path) as AudioStreamOggVorbis
 	if stream == null:
 		push_warning("Música no encontrada: %s" % path)
