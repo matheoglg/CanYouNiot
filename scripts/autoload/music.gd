@@ -14,10 +14,27 @@ const OFFICE_PLAYLIST := [
 	"res://assets/audio/music/accordion_and_guitar_whispers.ogg",
 	"res://assets/audio/music/jazz_late_night_club.ogg",
 ]
+## Especial de salsa de la radio (caso 3).
+const SALSA_PLAYLIST := [
+	"res://assets/audio/music/old_school_salsa.ogg",
+	"res://assets/audio/music/salsa_romantica_01.ogg",
+	"res://assets/audio/music/salsa_romantica_02.ogg",
+	"res://assets/audio/music/salsa_intro_04.ogg",
+	"res://assets/audio/music/salsa_estilo_new_york_04.ogg",
+	"res://assets/audio/music/no_frills_salsa.ogg",
+]
+## Listas que un caso puede pedir con "musica" en su JSON.
+const PLAYLISTS := {"oficina": OFFICE_PLAYLIST, "salsa": SALSA_PLAYLIST}
 ## Ajuste en dB de las canciones que vienen más fuertes que el resto de la lista.
 const PLAYLIST_TRIM := {
 	"res://assets/audio/music/accordion_and_guitar_whispers.ogg": -6.5,
 	"res://assets/audio/music/jazz_late_night_club.ogg": -12.5,
+	"res://assets/audio/music/old_school_salsa.ogg": -7.0,
+	"res://assets/audio/music/salsa_romantica_01.ogg": -6.5,
+	"res://assets/audio/music/salsa_romantica_02.ogg": -6.0,
+	"res://assets/audio/music/salsa_intro_04.ogg": -6.5,
+	"res://assets/audio/music/salsa_estilo_new_york_04.ogg": -7.0,
+	"res://assets/audio/music/no_frills_salsa.ogg": -1.5,
 }
 const OFFICE_DB := -2.0
 const SILENT_DB := -60.0
@@ -75,8 +92,8 @@ func _play_next(fade_in: float) -> void:
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
-func play_office(fade_in := 2.0) -> void:
-	play_playlist(OFFICE_PLAYLIST, fade_in, OFFICE_DB)
+func play_office(fade_in := 2.0, list := "oficina") -> void:
+	play_playlist(PLAYLISTS.get(list, OFFICE_PLAYLIST), fade_in, OFFICE_DB)
 
 
 ## Reproduce la música del menú. Si ya está sonando, no la reinicia.

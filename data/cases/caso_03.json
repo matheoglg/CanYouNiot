@@ -8,6 +8,7 @@
 	"estado_despues": "CASI ISE 1",
 	"radio": "res://assets/audio/sfx/radiopol_3.wav",
 	"oficina": "contenedor",
+	"musica": "salsa",
 	"dias": ["07/05", "08/05"],
 	"mapa": {
 		"tamano": [175, 103],

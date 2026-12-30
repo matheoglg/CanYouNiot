@@ -141,7 +141,7 @@ func _build_in() -> void:
 		t.tween_property(c, "modulate:a", 1.0, 0.25).set_delay(delay)
 		delay += 0.22
 	await get_tree().create_timer(delay + 0.4).timeout
-	Music.play_office()
+	Music.play_office(2.0, _case.info.get("musica", "oficina"))
 	_ready_to_play = true
 
 
