@@ -19,6 +19,8 @@ import json
 import cv2
 import numpy as np
 
+from eyes import gray_eyes
+
 from gen_office import CROP_Y, ROOT, SCALE, save, shrink, to_panel_rect
 
 REF = ROOT / "tools/art/ref/container"
@@ -141,7 +143,10 @@ def main():
         variants.append(paste(base, clean, f, CAFE, specks))
 
     pr = to_panel_rect((cx, cy, cx + 530, cy + 500))
-    save(OUT / "mia.png", np.hstack([shrink(v)[pr[1]:pr[3], pr[0]:pr[2]] for v in variants]))
+    cells = [shrink(v)[pr[1]:pr[3], pr[0]:pr[2]].copy() for v in variants]
+    for c in cells:
+        gray_eyes(c, (62, 24, 84, 34))
+    save(OUT / "mia.png", np.hstack(cells))
     save(OUT / "base.png", shrink(clean))
 
     # vapor animado (con transparencia), en su sitio sobre la taza

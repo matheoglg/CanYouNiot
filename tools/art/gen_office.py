@@ -20,6 +20,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from eyes import gray_eyes
+
 ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT / "tools/art/ref/office"
 OUT = ROOT / "assets/sprites/office"
@@ -27,6 +29,7 @@ OUT = ROOT / "assets/sprites/office"
 SCALE = 0.21           # base 864x1152 -> 181x242
 CROP_Y = 9             # filas recortadas arriba (en el panel)
 PANEL = (181, 216)
+EYES = (36, 26, 60, 40)   # los ojos de Mía dentro de su cuadro
 
 # dónde cae cada hoja dentro del fondo base (template matching)
 TYPING = dict(x=328, y=573, s=0.690)
@@ -270,6 +273,9 @@ def main():
              max(r[2] for r in rects), max(r[3] for r in rects))
     pr = to_panel_rect(union)
     sheet = np.hstack([shrink(v)[pr[1]:pr[3], pr[0]:pr[2]] for v in variants])
+    fw = pr[2] - pr[0]
+    for x in range(0, sheet.shape[1], fw):
+        gray_eyes(sheet[:, x:x + fw], EYES)
     save(OUT / "mia.png", sheet)
     layout["mia"] = {"pos": pr[:2], "frame": (pr[2] - pr[0], pr[3] - pr[1]),
                      "keyboard": [0, 1], "mouse": [2, 3], "coffee": [4 + i for i in SIP], "coffee_time": SIP_TIME}
@@ -335,7 +341,10 @@ def main():
     save(OUT / "letrero.png", np.hstack([shrink(v)[pr[1]:pr[3], pr[0]:pr[2]] for v in out]))
     layout["letrero"] = {"pos": pr[:2], "frame": (pr[2] - pr[0], pr[3] - pr[1])}
 
-    save(OUT / "base.png", shrink(base_panel_typing))
+    panel = shrink(base_panel_typing)
+    x, y = layout["mia"]["pos"]
+    gray_eyes(panel[y:, x:], EYES)
+    save(OUT / "base.png", panel)
     (OUT / "layout.json").write_text(json.dumps(layout, indent=1))
     print(json.dumps(layout))
 

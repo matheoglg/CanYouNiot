@@ -18,6 +18,7 @@ from PIL import Image
 
 from common import H, ROOT, W, save
 from gen_container import cool_down
+import eyes
 import scene_fix
 
 SRC = ROOT / "tools/art/ref/scenes"
@@ -41,6 +42,13 @@ def heater_off(sheet):
     return Image.fromarray(a[..., ::-1])
 
 
+def gray(sheet, name, w, h):
+    """Ojos de Mía en gris, menos en las escenas donde van azules (ver eyes.py)."""
+    if name not in eyes.SCENES:
+        return sheet
+    return Image.fromarray(eyes.gray_sheet(np.array(sheet), name, w, h))
+
+
 def main():
     for path in sorted(SRC.glob("Escena_*_hoja1.png")):
         stem = path.stem.removesuffix("_hoja1")
@@ -54,7 +62,8 @@ def main():
             out = heater_off(out)
         if stem.removeprefix("Escena_").lower() in scene_fix.FIXES:
             out = Image.fromarray(scene_fix.fix(stem.removeprefix("Escena_").lower(), np.array(out), W, H).copy())
-        save(out, stem.removeprefix("Escena_").lower() + ".png", OUT)
+        name = stem.removeprefix("Escena_").lower()
+        save(gray(out, name, W, H), name + ".png", OUT)
         print(f"  {out.width // W * (out.height // H)} cuadros en {len(sheets)} hojas")
     for path in sorted(SRC.glob("Escena_*.png")):
         if "_hoja" in path.stem:
@@ -63,7 +72,7 @@ def main():
         name = path.stem.removeprefix("Escena_").lower() + ".png"
         for w, h in ((HD_W, HD_H), (SMALL_W, SMALL_H)):
             if strip.height % h == 0 and strip.width % w == 0:
-                save(strip, name, OUT)
+                save(gray(strip, name.removesuffix(".png"), w, h), name, OUT)
                 print(f"  {strip.width // w * (strip.height // h)} cuadros de {w}x{h}")
                 break
         else:
@@ -77,7 +86,7 @@ def import_strip(strip, name):
     for i in range(frames):
         box = (i * FRAME_W + dx, dy, i * FRAME_W + dx + W, dy + H)
         sheet.paste(strip.crop(box), (i * W, 0))
-    save(sheet, name, OUT)
+    save(gray(sheet, name.removesuffix(".png"), W, H), name, OUT)
     print(f"  {frames} cuadros")
 
 
