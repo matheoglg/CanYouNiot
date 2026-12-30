@@ -8,6 +8,8 @@ cada animación encaja exacta sobre el fondo, sin costuras.
 Salidas (assets/sprites/office/):
   base.png       fondo de la oficina, 181x216
   mia.png        Mía: 4 cuadros tecleando + 8 tomando café (un solo rect)
+                 Cada cuadro se arma por capas sobre la misma mesa vacía: Mía,
+                 brazo, manos y taza. Así nada queda pintado en el fondo.
   tupper.png     tuppers con LED: apagado / encendido
   letrero.png    letrero NIoT: 0 apagado, 1 encendido, 2-5 fallas
   layout.json    posición de cada parche dentro del panel
@@ -32,15 +34,25 @@ CAFE = dict(x=246, y=560, s=1.100)
 TUPPER = dict(x=635, y=960, s=1.0)
 SIGN = dict(x=140, y=20, s=1.0)
 
-# Los cuadros del café no calzan con el piso ni con la mesa de la base: de
-# ellos solo se toma a Mía (todo lo que no es baldosa) por encima del borde de
-# la mesa, y la franja de la mesa se corre DESK_SHIFT px para que calce.
-DESK_Y = 330            # fila del borde de la mesa dentro del cuadro escalado
-DESK_SHIFT = (-5, 0)
+# --- tomando_cafe.png, en px de la hoja (cada cuadro mide 324x366)
+CAFE_DESK = 312         # desde esta fila empieza la mesa
+CAFE_MIC = (66, 222)    # el micrófono está a la izquierda de x y debajo de y
+CAFE_CUP_TOP = (280, 279, 260, 999, 999, 999, 279, 279)  # tapa de la taza en la mesa
+CAFE_FREE = 5           # cuadro sin mano ni taza sobre la mesa
+# la hoja trae restos de dibujo: un dedo suelto en el teclado (todos menos el
+# primer cuadro) y un pedazo de mano sobre la falda (cuadros 3 y 4)
+CAFE_FINGER = (97, 306, 115, 346)
+CAFE_SLIVER = (184, 284, 246, 313)
+CAFE_ARMREST = (84, 274, 130, CAFE_DESK)   # el brazo de la silla (cuadros 3 a 5)
 
-# taza de la base (se borra) y taza del cuadro 0 del café (se pega)
-OLD_CUP = (176, 900, 244, 1000)          # x0, y0, x1, y1 en la base
-NEW_CUP = (250, 862, 322, 963)
+# orden y duración de los cuadros del sorbo: la taza sube y baja pasando por el
+# cuadro 5 (a medio camino) para que no salte de la mesa a la boca
+SIP = [0, 1, 2, 5, 3, 4, 3, 5, 6, 7, 0]
+SIP_TIME = [0.10, 0.12, 0.11, 0.10, 0.12, 0.60, 0.12, 0.11, 0.12, 0.12, 0.10]
+
+OLD_CUP = (170, 896, 240, 1004)          # taza de la base, x0, y0, x1, y1
+KEYS_X = 374            # a la izquierda la alfombrilla, a la derecha el teclado
+DESK_EDGE = (902, 911)  # filas del borde de la mesa, igual en todo el ancho
 
 
 def frames(path, n):
@@ -77,36 +89,98 @@ def floor_mask(img):
     return m
 
 
-def place_coffee(dst, src):
-    """Pega un cuadro del café: Mía arriba de la mesa y la mesa alineada."""
-    s = CAFE["s"]
-    t = cv2.resize(src, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    h, w = t.shape[:2]
+def desk_free(base, typing):
+    """La base sin taza, sin Mía y sin manos: solo mesa, teclado y piso."""
+    out = base.copy()
+    # taza vieja: la mesa es lisa, se rellena de lado a lado
+    x0, y0, x1, y1 = OLD_CUP
+    a = out[y0:y1, x0 - 12:x0 - 4].astype(np.float32).mean(1, keepdims=True)
+    b = out[y0:y1, x1 + 2:x1 + 7].astype(np.float32).mean(1, keepdims=True)
+    t = np.linspace(0, 1, x1 - x0)[None, :, None]
+    out[y0:y1, x0:x1] = (a * (1 - t) + b * t).astype(np.uint8)
+    # piso detrás de Mía
+    x, y = TYPING["x"], TYPING["y"]
+    person = 1 - floor_mask(out)
+    person = cv2.dilate(person, np.ones((7, 7), np.uint8))
+    top = 600
+    for r in range(top, DESK_EDGE[0]):
+        tile = np.median(out[r, 594:634], 0)
+        m = (person[r, x:592] > 0) | (r > 840)
+        out[r, x:592][m] = tile
+    # mesa y teclado: cada lado sale del cuadro en que esa mano no estorba
+    s = TYPING["s"]
+    keys = [cv2.resize(f, None, fx=s, fy=s, interpolation=cv2.INTER_AREA) for f in typing]
+    h, w = keys[0].shape[:2]
+    r0 = DESK_EDGE[0] - y
+    k = KEYS_X - x
+    out[y + r0:y + h, x:KEYS_X] = keys[0][r0:, :k]
+    out[y + r0:y + h, KEYS_X:x + w - 4] = keys[2][r0:, k:w - 4]
+    # punta de los dedos de la base, que asomaba junto a la hoja
+    for r in range(DESK_EDGE[0], 953):
+        out[r, 310:x + 2] = keys[0][r - y, 4]
+    return out
+
+
+def coffee_layers(cafe):
+    """Recorta de cada cuadro lo que se mueve: (color, máscara) en px de la base."""
+    cafe = [f.copy() for f in cafe]
+    x0, y0, x1, y1 = CAFE_FINGER
+    for f in cafe[1:]:
+        t = np.linspace(0, 1, x1 - x0)[None, :, None]
+        a, b = f[y0:y1, x0 - 3:x0 - 2].astype(float), f[y0:y1, x1 + 3:x1 + 4].astype(float)
+        f[y0:y1, x0:x1] = (a * (1 - t) + b * t).astype(np.uint8)
+    x0, y0, x1, y1 = CAFE_SLIVER
+    for i in (3, 4):
+        cafe[i][y0:y1, x0:x1] = cafe[CAFE_FREE][y0:y1, x0:x1]
+    s, free = CAFE["s"], cafe[CAFE_FREE]
+    out = []
+    for i, f in enumerate(cafe):
+        h, w = f.shape[:2]
+        body = 1 - floor_mask(f)
+        moved = np.abs(f.astype(int) - free).max(2)
+        moved = (moved > 26).astype(np.uint8)
+        moved = cv2.morphologyEx(moved, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+        moved = cv2.morphologyEx(moved, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        mx, my = CAFE_MIC
+        m = body.copy()
+        m[my:, :mx] = moved[my:, :mx]
+        m[CAFE_DESK:] = moved[CAFE_DESK:]
+        m[CAFE_DESK:, 116:] = 0          # de ese lado la mano es la del tecleo
+        m[my:CAFE_CUP_TOP[i], :mx] = 0   # el micrófono es el de la base
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        big = [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > 500]
+        m = np.isin(lab, big).astype(np.uint8)
+        # huecos chicos (corbata, camisa) y el traje, que se confunden con el piso
+        cs, _ = cv2.findContours(1 - m, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(m, [c for c in cs if cv2.contourArea(c) < 260], -1, 1, -1)
+        for y in range(230, CAFE_DESK):
+            xs = np.flatnonzero(m[y, mx:300]) + mx
+            if len(xs):
+                m[y, xs[0]:xs[-1] + 1] = 1
+        if i in (3, 4, 5):
+            x0, y0, x1, y1 = CAFE_ARMREST
+            m[y0:y1, mx:x0] = 0
+            m[y0:y1, x0:x1] = 1
+        solid = m
+        size = (round(w * s), round(h * s))
+        out.append((cv2.resize(f, size, interpolation=cv2.INTER_CUBIC),
+                    cv2.resize(solid.astype(np.float32), size, interpolation=cv2.INTER_AREA)))
+    return out
+
+
+def paste(dst, layer, clip=None):
+    """Pega una capa del café; el monitor de la base queda delante."""
+    img, m = layer
     x, y = CAFE["x"], CAFE["y"]
-    # Mía: todo lo que no es piso, solo encima de la mesa
-    person = 1 - floor_mask(t)
-    person[DESK_Y:] = 0
-    n, lab, st, _ = cv2.connectedComponentsWithStats(person)
-    keep = np.zeros_like(person)
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > 400:
-            keep[lab == i] = 1
-    a = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.2)[..., None]
-    roi = dst[y:y + h, x:x + w].astype(np.float32)
-    dst[y:y + h, x:x + w] = (t * a + roi * (1 - a)).astype(np.uint8)
-    # mesa (con la taza y las manos), corrida para calzar con la base
-    dx, dy = DESK_SHIFT
-    band = t[DESK_Y - 4:]
-    by = y + DESK_Y - 4 + dy
-    bh = band.shape[0]
-    m = np.ones((bh, w), np.float32)
-    m[:6] = np.linspace(0, 1, 6)[:, None]
-    m[:, :8] *= np.linspace(0, 1, 8)[None, :]
-    m[:, -8:] *= np.linspace(1, 0, 8)[None, :]
+    h, w = m.shape
+    m = m.copy()
+    if clip is not None:
+        m *= clip
+    m[953 - y:, 302 - x:] = 0
     m = m[..., None]
-    roi = dst[by:by + bh, x + dx:x + dx + w].astype(np.float32)
-    dst[by:by + bh, x + dx:x + dx + w] = (band * m + roi * (1 - m)).astype(np.uint8)
-    return (x + dx, y, x + w, y + h)
+    roi = dst[y:y + h, x:x + w].astype(np.float32)
+    dst[y:y + h, x:x + w] = np.clip(img * m + roi * (1 - m), 0, 255).astype(np.uint8)
+    return (x, y, x + w, y + h)
 
 
 def shrink(img):
@@ -117,7 +191,21 @@ def shrink(img):
     # un poco de enfoque para recuperar los bordes de pixel art
     blur = cv2.GaussianBlur(small, (0, 0), 0.6)
     small = cv2.addWeighted(small, 1.5, blur, -0.5, 0)
-    return small[CROP_Y:CROP_Y + PANEL[1], :PANEL[0]]
+    return level_desk(small[CROP_Y:CROP_Y + PANEL[1], :PANEL[0]].copy())
+
+
+def level_desk(panel):
+    """El borde de atrás de la mesa a una sola altura (la base trae un escalón)."""
+    y = 180
+    line, wood = np.array([38, 30, 49]), np.array([73, 86, 128])
+    for x in range(34, 146):
+        floor, desk = panel[y - 2, x].astype(int), panel[y + 3, x].astype(int)
+        if np.abs(floor - (104, 75, 70)).max() < 26 and desk[2] - desk[0] > 30 and 95 < desk[2] < 150:
+            panel[y - 1, x] = panel[y - 2, x]
+            panel[y, x] = line
+            panel[y + 1, x] = (wood + desk) // 2
+            panel[y + 2, x] = desk
+    return panel
 
 
 def to_panel_rect(r, pad=2):
@@ -141,43 +229,42 @@ def main():
     tupper = frames(REF / "leds_tupper.png", 2)
     sign = frames(REF / "letrero_niot.png", 6)
 
-    # La taza del café está más cerca de Mía que la de la base: se borra la
-    # vieja y se deja la del cuadro 0 del café, así no salta al tomar.
+    layers = coffee_layers(cafe)
+    empty = desk_free(base, typing)
+    # taza sola (del primer cuadro del café), para cuando Mía teclea
+    only_cup = np.zeros(layers[0][1].shape, np.float32)
+    only_cup[295:, :round(63 * CAFE["s"])] = 1
+
+    # la mesa sin la taza vieja; con y sin la mano que ya trae la base
     x0, y0, x1, y1 = OLD_CUP
-    mask = np.zeros(base.shape[:2], np.uint8)
-    mask[y0:y1, x0:x1] = 255
-    clean = base.copy()
-    base = cv2.inpaint(base, mask, 6, cv2.INPAINT_TELEA)
-    # el borde de la mesa no sale bien del inpaint: se copia del tramo vecino
-    strip = clean[y0 - 8:y0 + 40, 140:174]
-    strip = np.hstack([strip, strip[:, ::-1], strip])[:, :x1 - x0]
-    base[y0 - 8:y0 + 40, x0:x1] = strip
-    cafe0 = base.copy()
-    place_coffee(cafe0, cafe[0])
-    nx0, ny0, nx1, ny1 = NEW_CUP
-    m = np.zeros((ny1 - ny0, nx1 - nx0), np.float32)
-    m[4:-4, 4:-4] = 1
-    m = cv2.GaussianBlur(m, (0, 0), 2)[..., None]
-    roi = base[ny0:ny1, nx0:nx1].astype(np.float32)
-    base[ny0:ny1, nx0:nx1] = (cafe0[ny0:ny1, nx0:nx1] * m + roi * (1 - m)).astype(np.uint8)
+    base[y0:y1, x0:x1] = empty[y0:y1, x0:x1]
+    no_hand = base.copy()
+    no_hand[DESK_EDGE[0]:953, 300:TYPING["x"] + 8] = empty[DESK_EDGE[0]:953, 300:TYPING["x"] + 8]
 
     # estado por defecto: letrero encendido, tuppers apagados, Mía tecleando
-    place(base, sign[1], SIGN)
-    place(base, tupper[0], TUPPER)
+    for b in (base, no_hand, empty):
+        place(b, sign[1], SIGN)
+        place(b, tupper[0], TUPPER)
 
     layout = {"size": PANEL}
 
     # --- Mía: un solo rectángulo que cubre tecleo y café
     rects = []
     variants = []
-    for f in typing:
-        img = base.copy()
+    for i, f in enumerate(typing):
+        img = (no_hand if i < 2 else base).copy()   # 2 y 3: la mano va en el mouse
         rects.append(place(img, f, TYPING, feather=6))
+        paste(img, layers[0], only_cup)
         variants.append(img)
-    for f in cafe:
-        img = base.copy()
-        place(img, typing[0], TYPING, feather=6)
-        rects.append(place_coffee(img, f))
+    right = round(typing[0].shape[1] * TYPING["s"] * 0.62)
+    for layer in layers:
+        img = empty.copy()
+        # mano derecha: la del tecleo, así no salta al tomar la taza
+        t = cv2.resize(typing[0], None, fx=TYPING["s"], fy=TYPING["s"], interpolation=cv2.INTER_AREA)
+        hx, hy = TYPING["x"] + right, DESK_EDGE[0] - 14
+        img[hy:TYPING["y"] + t.shape[0], hx:TYPING["x"] + t.shape[1] - 6] = \
+            t[hy - TYPING["y"]:, right:t.shape[1] - 6]
+        rects.append(paste(img, layer))
         variants.append(img)
     union = (min(r[0] for r in rects), min(r[1] for r in rects),
              max(r[2] for r in rects), max(r[3] for r in rects))
@@ -185,7 +272,7 @@ def main():
     sheet = np.hstack([shrink(v)[pr[1]:pr[3], pr[0]:pr[2]] for v in variants])
     save(OUT / "mia.png", sheet)
     layout["mia"] = {"pos": pr[:2], "frame": (pr[2] - pr[0], pr[3] - pr[1]),
-                     "keyboard": [0, 1], "mouse": [2, 3], "coffee": list(range(4, 12))}
+                     "keyboard": [0, 1], "mouse": [2, 3], "coffee": [4 + i for i in SIP], "coffee_time": SIP_TIME}
     base_panel_typing = variants[0]
 
     # --- tuppers

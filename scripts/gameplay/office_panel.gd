@@ -32,7 +32,8 @@ const MOUSE_SPELL := Vector2(2.5, 4.5)
 const SFX_NEON_OFF := preload("res://assets/audio/sfx/neon_off.wav")
 const SFX_NEON_ON := preload("res://assets/audio/sfx/neon_on.wav")
 const SFX_NEON_FLICKER := preload("res://assets/audio/sfx/neon_flicker.wav")
-## Tiempo de cada cuadro del sorbo (el 4.º es cuando bebe).
+## Tiempo de cada cuadro del sorbo en los otros lugares (el 4.º es cuando
+## bebe). El de la oficina viene en su layout.json.
 const SIP_TIMES := [0.12, 0.12, 0.14, 0.55, 0.14, 0.12, 0.12, 0.14]
 ## Rectángulo de la taza dentro del panel (zona clicable).
 const CUP_RECT := Rect2(50, 170, 20, 26)
@@ -61,6 +62,7 @@ const CUP_RECT := Rect2(50, 170, 20, 26)
 var _keyboard: Array = [0, 1]
 var _mouse: Array = [2, 3]
 var _coffee: Array = []
+var _sip_times: Array = SIP_TIMES
 var _sipping := false
 var _on_mouse := false
 var _spell_t := 0.0
@@ -88,6 +90,7 @@ func _ready() -> void:
 	_sfx.volume_db = -6.0
 	add_child(_sfx)
 	_coffee = layout.mia.coffee
+	_sip_times = layout.mia.coffee_time
 	_place(_tupper, layout.tupper, 2)
 	_place(_sign, layout.letrero, 6)
 	_sign.frame = 1
@@ -128,6 +131,7 @@ func set_place(place: String) -> void:
 	_keyboard = layout.mia.keyboard
 	_mouse = layout.mia.mouse
 	_coffee = layout.mia.coffee
+	_sip_times = SIP_TIMES
 	_key = 0
 	_steam = Sprite2D.new()
 	_steam.texture = load(dir + "vapor.png")
@@ -262,7 +266,7 @@ func _sip() -> void:
 		_mia.frame = _coffee[i]
 		if _steam:   # el vapor se queda en la mesa: se oculta mientras no está la taza
 			_steam.visible = i < 2 or i == _coffee.size() - 1
-		await get_tree().create_timer(SIP_TIMES[mini(i, SIP_TIMES.size() - 1)]).timeout
+		await get_tree().create_timer(_sip_times[mini(i, _sip_times.size() - 1)]).timeout
 		if not is_inside_tree():
 			return
 	_on_mouse = false
