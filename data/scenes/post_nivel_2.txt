@@ -8,7 +8,7 @@
 
 # --- Ilustración 1: Mía al teléfono en la oficina ------------------------------
 @negro 1
-@musica on_the_ground 3 -7
+@musica dark_jazz 3 -6.5
 @fondo oficina 3 0.14
 
 Mía (confiada): “Entraron con el código del repartidor, pero no fue él. El celular de tu primo Adrián se conectó solo al Wi-Fi a las 20:13.”
@@ -39,7 +39,7 @@ Mía (melancolica): “*Suspiro* Qué mala suerte debo tener, parece que volvió
 @tarjeta 8 de abril de 2026 | 9:00 AM
 @narracion Un crujido viene de la puerta. Alguien la abrió, pero Mía ni se enteró.
 @narracion Era el presidente.
-@musica vibing_over_venus 3 0
+@musica jazz_restaurant 3 -11.5
 @fondo durmiendo 3 0.085
 
 Presidente (sorprendido): “¿Mía? ¿Qué haces aquí tan temprano?”
