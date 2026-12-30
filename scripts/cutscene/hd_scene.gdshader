@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Ilustraciones de 1024x576 a cualquier tamaño de ventana: cada pixel del
+// Ilustraciones de 1024x576 o 448x252 a cualquier tamaño de ventana: cada pixel del
 // dibujo queda nítido y solo se mezcla el borde, así no salen pixeles de
 // distinto ancho cuando la escala no es entera.
 
