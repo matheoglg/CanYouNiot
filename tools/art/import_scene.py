@@ -8,7 +8,7 @@ La referencia puede ser:
   - una cuadrícula de cuadros de 640x360, en una o varias hojas
     (Escena_<Nombre>_hoja1.png, _hoja2.png...): se apilan en orden.
 
-  - una cuadrícula de cuadros de 448x252: también se copia tal cual.
+  - una cuadrícula de cuadros de 480x270 o 448x252: también se copia tal cual.
 
 Entrada: tools/art/ref/scenes/Escena_<Nombre>.png
 Salida:  assets/sprites/scenes/<nombre>.png  (640x360 en fila, o la cuadrícula tal cual)
@@ -26,6 +26,7 @@ OUT = ROOT / "assets/sprites/scenes"
 FRAME_W, FRAME_H = 672, 378
 HD_W, HD_H = 1024, 576
 SMALL_W, SMALL_H = 448, 252
+MID_W, MID_H = 480, 270
 
 
 def heater_off(sheet):
@@ -70,7 +71,7 @@ def main():
             continue
         strip = Image.open(path).convert("RGB")
         name = path.stem.removeprefix("Escena_").lower() + ".png"
-        for w, h in ((HD_W, HD_H), (SMALL_W, SMALL_H)):
+        for w, h in ((HD_W, HD_H), (MID_W, MID_H), (SMALL_W, SMALL_H)):
             if strip.height % h == 0 and strip.width % w == 0:
                 save(gray(strip, name.removesuffix(".png"), w, h), name, OUT)
                 print(f"  {strip.width // w * (strip.height // h)} cuadros de {w}x{h}")

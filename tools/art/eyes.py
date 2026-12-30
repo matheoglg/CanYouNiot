@@ -9,7 +9,7 @@ import numpy as np
 
 # escena -> rectángulo de los ojos dentro del cuadro (con margen por si se mueve)
 SCENES = {
-    "bus": (374, 92, 430, 126), "garita": (280, 98, 314, 122), "oficina": (626, 168, 700, 206),
+    "bus": (374, 92, 430, 126), "oficina": (626, 168, 700, 206),
     "tren": (440, 97, 484, 117), "despertando": (146, 172, 176, 192),
     "contenedor": (134, 68, 147, 81), "interior": (196, 184, 236, 200),
 }

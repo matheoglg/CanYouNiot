@@ -134,7 +134,7 @@ se dividen solos en varias cajas.
   - `juan`: alegre, aliviado, neutral, temblando, triste.
 - **Ilustraciones:** `python import_scene.py` recorta cada cuadro de
   `tools/art/ref/scenes/Escena_<Nombre>.png` (tira de cuadros de 672×378) a 640×360.
-  Si es una cuadrícula de cuadros de 1024×576 o 448×252 la deja tal cual y la escena la muestra a
+  Si es una cuadrícula de cuadros de 1024×576, 480×270 o 448×252 la deja tal cual y la escena la muestra a
   la resolución de la ventana. Las de 640×360 pueden venir en varias hojas
   (`Escena_<Nombre>_hoja1.png`, `_hoja2.png`…).
 - **Controles:** clic, Espacio o Enter avanzan (si el texto se está escribiendo,

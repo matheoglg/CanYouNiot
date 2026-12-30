@@ -19,6 +19,7 @@ const FRAME := Vector2i(640, 360)
 ## Cuadros de las ilustraciones en alta.
 const HD_FRAME := Vector2i(1024, 576)
 const SMALL_FRAME := Vector2i(448, 252)
+const MID_FRAME := Vector2i(480, 270)
 const HD_SHADER := preload("res://scripts/cutscene/hd_scene.gdshader")
 const SILENT_DB := -50.0
 
@@ -315,7 +316,7 @@ func _show_background(name: String, fade: float, time_per_frame: float, smooth: 
 		return
 	_bg.texture = tex
 	var cell := FRAME
-	for size: Vector2i in [HD_FRAME, SMALL_FRAME]:
+	for size: Vector2i in [HD_FRAME, MID_FRAME, SMALL_FRAME]:
 		if tex.get_height() % size.y == 0 and tex.get_width() % size.x == 0:
 			cell = size
 	_bg.frame = 0
