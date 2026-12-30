@@ -224,24 +224,83 @@ def fix_presi_door(frames, at):
     return hold(out, frames[20], boxes=((59, 118, 75, 142), (61, 190, 76, 212)))
 
 
+# Ojos de Mía despertando, pixel por pixel. Se dibujan con el grosor de su propia
+# pestaña: "." deja lo que había, s y t son piel, k pestaña, b punta de la
+# pestaña, c pliegue del párpado, h pelo.
+AWAKE_INK = {"s": (197, 229, 255), "t": (191, 227, 255), "k": (17, 15, 31), "b": (38, 51, 91),
+             "c": (166, 200, 238), "h": (88, 103, 141)}
+AWAKE_EYES = {
+    "half": [((162, 175), (". s s s s s s s s s .",
+                           ". s s s s s s k k k .",
+                           ". s k k k k k k k s .",
+                           ". k k k . . . . . . .")),
+             ((148, 182), (". . . . . h . . .",
+                           ". . s s s s s . .",
+                           ". s s s s s s s .",
+                           ". k k k k k k s .",
+                           ". k . . . . . . ."))],
+    "shut": [((162, 175), (". s s s s s s s s s .",
+                           ". s s c c c c c s s b",
+                           ". s s s s s s s s k .",
+                           "h b s s s s s k k b s",
+                           ". s k k k k k k s s .",
+                           "t t t b k k b t t s .",
+                           "t t t t t t t t . . .")),
+             ((148, 182), (". . . . . h . . .",
+                           ". . s s s s s . .",
+                           ". s s c c c s s .",
+                           "h s s s s s s s .",
+                           "b k s s s s s b .",
+                           "h b k k k k k s .",
+                           "h . s b b b s s ."))],
+}
+
+
+def awake_eyes(img, state):
+    out = img.copy()
+    for (x0, y0), rows in AWAKE_EYES[state]:
+        for dy, row in enumerate(rows):
+            for dx, ch in enumerate(row.split()):
+                if ch != ".":
+                    out[y0 + dy, x0 + dx] = AWAKE_INK[ch]
+    return out
+
+
+def light_on_glass(frames, out, box):
+    """La luz de la ventana sigue pasando aunque lo demás esté quieto."""
+    x0, y0, x1, y1 = box
+    f0 = frames[0][y0:y1, x0:x1].astype(int)
+    pane = ((f0[..., 0] > 180) & (f0[..., 0] > f0[..., 2] + 15)).astype(np.uint8)
+    pane = cv2.erode(pane, np.ones((3, 3), np.uint8)) > 0
+    for f, o in zip(frames, out):
+        o[y0:y1, x0:x1][pane] = f[y0:y1, x0:x1][pane]
+    return out
+
+
 def fix_awake(frames):
-    ref = {0: frames[0]}
-    eyes = [dict(box=(149, 183, 156, 188), shut=[186, 187, 187, 187, 187, 187, 186, None],
-                 half=[186, 185, 185, 185, 185, 185, 185, None]),
-            dict(box=(163, 174, 171, 181), shut=[178, 179, 179, 179, 179, 179, 178, 178, 177],
-                 half=[178, 177, 177, 177, 177, 177, 176, 176, 175]),
-            # pixeles sueltos del ojo izquierdo
-            dict(box=(148, 185, 148, 187), shut=[None], half=[185]),
-            dict(box=(153, 182, 153, 182), shut=[None], half=[None])]
-    skin, lash = (194, 226, 255), (18, 14, 34)
-    alt = blink((4, 40), ref, eyes, skin, lash)
-    alt.update(blink((18,), ref, eyes, skin, lash, hold=7))   # se le cierran de sueño
-    out = crisp(frames, (100, 140, 400, 280), ref, alt, face=(147, 174, 174, 202))
-    out = hold(out, frames[0], x_from=178, y_from=140, line=[
-        (178, 148), (184, 155), (190, 162), (194, 168), (200, 173), (206, 180), (212, 182), (222, 191),
-        (232, 197), (245, 199), (262, 197), (275, 192), (290, 191), (300, 194), (312, 201), (325, 209),
-        (335, 216), (350, 216), (360, 219), (378, 222), (390, 225)])
-    return fix_presi_door(out, (10, 31))
+    """Mía y el presidente quietos: solo pestañean, cada uno a su tiempo."""
+    still = frames[0].copy()
+    still[92:245, 2:92] = frames[20][92:245, 2:92]
+    # motas de polvo que quedarían congeladas en la pared y el sofá
+    med = np.median(np.stack(frames), 0)
+    dust = (still.max(2).astype(int) - med.max(2) > 14) & (np.arange(still.shape[1]) > 212)
+    dust[190:] = False
+    still[dust] = med[dust]
+    zone = np.zeros(still.shape[:2], bool)
+    zone[92:245, 2:92] = True
+    zone[140:280, 100:400] = True
+    eyes = [dict(box=(37, 126, 42, 129), shut=[128, 129, 129, 129, 129, 128], half=[127] * 6),
+            dict(box=(47, 127, 52, 130), shut=[129, 130, 130, 130, 130, 129], half=[128] * 6)]
+    skin, lash = (145, 197, 254), (24, 26, 44)
+    pose = {20: awake_eyes(still, "half"), 21: awake_eyes(still, "shut"), 22: awake_eyes(still, "half"),
+            35: lids(still, eyes, skin, lash, False), 36: lids(still, eyes, skin, lash, True),
+            37: lids(still, eyes, skin, lash, False)}
+    out = []
+    for k, f in enumerate(frames):
+        o = f.copy()
+        o[zone] = pose.get(k, still)[zone]
+        out.append(o)
+    return light_on_glass(frames, out, (160, 140, 300, 162))
 
 
 def fix_asleep(frames):
@@ -250,6 +309,7 @@ def fix_asleep(frames):
         (165, 194), (186, 199), (192, 196), (205, 192), (212, 190), (222, 193), (232, 197), (245, 198),
         (260, 196), (272, 192), (285, 189), (300, 191), (312, 198), (325, 208), (335, 215), (350, 215),
         (360, 220), (378, 221), (390, 225)])
+    out = light_on_glass(frames, out, (160, 140, 300, 165))
     return fix_presi_door(out, (10, 31))
 
 
