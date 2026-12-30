@@ -171,6 +171,8 @@ aleatorio.
 ### Formato de un caso (`data/cases/*.json`)
 
 - `radio` (opcional): audio de la locutora antes del caso; sin él suena `radiopol.wav`; `""` entra directo.
+- `musica` (opcional): lista de canciones de la investigación (`oficina` o `salsa`; ver `PLAYLISTS`
+  en `music.gd`). La tienda siempre usa la de la oficina.
 - `oficina` (opcional): otro lugar para el panel de Mía (`contenedor`; ver `PLACES` en
   `office_panel.gd`, arte en `tools/art/gen_container.py`).
 - `dias` (opcional): fechas de la noche del caso. Un registro de otro día muestra la
@@ -241,6 +243,10 @@ oficina están en el nodo `Office` de `investigation.tscn`.
 - También en la investigación: *Accordion and Guitar Whispers (Dark Jazz)*,
   Mircea Iancu, y *Jazz Late Night Club*, Alex Morgan ([Pixabay](https://pixabay.com)).
   El volumen se empareja en `music.gd` (`PLAYLIST_TRIM`).
+- Especial de salsa del caso 3: *Old School Salsa*, *Salsa Romántica 01*, *Salsa
+  Romántica 02*, *Salsa Intro 04* y *Salsa Estilo New York 04*, Alejandro Piñero
+  ([Pixabay](https://pixabay.com)); *No Frills Salsa (Alternate)*, Kevin MacLeod
+  ([incompetech.com](https://incompetech.com)), CC BY 4.0.
 - Efectos de sonido: CC0 (dominio público).
 - Radio policial: sin autor que acreditar.
 - Fuente **Tiny5** (The Tiny5 Project Authors), SIL Open Font License 1.1
